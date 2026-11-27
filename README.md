@@ -8,6 +8,9 @@
   <p><strong><a href="https://luizpf42.github.io/PageLattes/">luizpf42.github.io/PageLattes</a></strong></p>
 </div>
 
+> [!WARNING]
+> **Este projeto está desatualizado e pode não funcionar.** O Currículo Lattes mudou completamente (veja o [novo formato](https://busca-cv-lattes.cnpq.br/curriculo/1096752907228813)) e o PageLattes ainda não foi adaptado a ele. A importação do currículo pode falhar ou gerar resultados incorretos até que o app seja refeito.
+
 O GitHub, o site onde programadores guardam código, também hospeda páginas pessoais de graça: quem tem uma conta lá pode ter um site no endereço `seu-usuario.github.io`. O PageLattes transforma o seu Currículo Lattes em um arquivo único, pronto para ser colocado nesse lugar, e te orienta passo a passo até o site estar no ar.
 
 Não precisa saber programar, não precisa instalar nada e não custa nada. O site fica assim, no computador e no celular:
