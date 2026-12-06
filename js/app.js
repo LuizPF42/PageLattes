@@ -23,7 +23,7 @@
     'Traga o <code>index.html</code> que está publicado no seu GitHub. O construtor recupera as suas escolhas, os textos e a foto, e você continua de onde parou.': 'Bring the <code>index.html</code> published on your GitHub. The builder recovers your choices, texts and photo, and you carry on from where you left off.',
     'No GitHub, abra o repositório <code>seu-usuario.github.io</code>, clique em <code>index.html</code> e depois no botão de baixar (<em>Download raw file</em>).': 'On GitHub, open the <code>your-username.github.io</code> repository, click <code>index.html</code> and then the download button (<em>Download raw file</em>).',
     'Traga o arquivo para cá.': 'Bring the file here.',
-    'Para trazer também as produções novas, vá a <strong>Lattes</strong> e importe a página atualizada do currículo: o que você já tinha escolhido e escrito continua.': 'To bring in new publications as well, go to <strong>Lattes</strong> and import the updated CV page: what you had already chosen and written stays.',
+    'Para trazer também as produções novas, vá a <strong>Lattes</strong> e busque o currículo de novo: o que você já tinha escolhido e escrito continua.': 'To bring in new publications as well, go to <strong>Lattes</strong> and fetch your CV again: what you had already chosen and written stays.',
     'Arraste o index.html aqui': 'Drag the index.html here',
     'Quero começar um site novo': 'I want to start a new site',
     'Aparência': 'Appearance',
@@ -174,10 +174,10 @@
       'In a minute or two the site appears at {link}. Until then, the address may show “404”: that is GitHub finishing the publication.',
     'Para atualizar depois': 'To update it later',
     'Traga o Lattes atualizado': 'Bring the updated Lattes CV',
-    'Seu site voltou com as suas escolhas, os textos e a foto. Agora importe a página atualizada do currículo para entrar o que é novo: o que você já escolheu, escreveu e destacou continua.':
-      'Your site is back with your choices, texts and photo. Now import the updated CV page to bring in what is new: what you had already chosen, written and highlighted stays.',
-    'Na tela seguinte, importe a página atualizada do currículo para trazer as produções novas. O que você já tinha escolhido e escrito continua.':
-      'On the next screen, import the updated CV page to bring in new works. What you had already chosen and written stays.',
+    'Seu site voltou com as suas escolhas, os textos e a foto. Agora busque o currículo de novo para entrar o que é novo: o que você já escolheu, escreveu e destacou continua.':
+      'Your site is back with your choices, texts and photo. Now fetch your CV again to bring in what is new: what you had already chosen, written and highlighted stays.',
+    'Na tela seguinte, busque o currículo de novo para trazer as produções novas. O que você já tinha escolhido e escrito continua.':
+      'On the next screen, fetch your CV again to bring in new works. What you had already chosen and written stays.',
     'Neste navegador, tudo fica salvo: volte aqui, ajuste, baixe de novo e repita o passo 4. O arquivo novo substitui o antigo.':
       'In this browser, everything is saved: come back here, adjust, download again and repeat step 4. The new file replaces the old one.',
     'Em outro computador, traga o <code>index.html</code> do seu site na etapa Lattes: ele guarda as suas escolhas para você continuar de onde parou.':
@@ -189,32 +189,39 @@
     'Pronto: index.html baixado ({kb} KB). Confira se o nome ficou index.html.': 'Done: index.html downloaded ({kb} KB). Check that the name is still index.html.',
     'Não consegui gerar o arquivo.': 'Could not generate the file.',
     'Não consegui ler as escolhas guardadas neste index.html.': 'Could not read the choices stored in this index.html.',
-    'Site reaberto a partir do index.html, que guarda só o que estava publicado. Para ver de novo todas as produções do Lattes, use “Usar outro arquivo” e traga a página atualizada do currículo: suas escolhas continuam.':
-      'Site reopened from index.html, which keeps only what was published. To see all your Lattes works again, use “Use another file” and bring the Lattes page: your choices are kept.',
+    'Site reaberto a partir do index.html, que guarda só o que estava publicado. Para ver de novo todas as produções do Lattes, use “Atualizar do Lattes”: suas escolhas continuam.':
+      'Site reopened from index.html, which keeps only what was published. To see all your Lattes works again, use “Update from Lattes”: your choices are kept.',
     // lattes
     'Traga seu currículo Lattes': 'Bring your Lattes CV',
-    'O construtor lê a página pública do seu currículo e monta a base do site. Na próxima tela, você escolhe o que entra.':
-      'The builder reads the public page of your CV and builds the base of the site. On the next screen, you choose what goes in.',
-    'Abra seu currículo na {busca} e resolva o “Não sou um robô”.': 'Open your CV in the {busca} and solve the “I’m not a robot” check.',
+    'O construtor busca seu currículo na Plataforma Lattes e monta a base do site. Na próxima tela, você escolhe o que entra.':
+      'The builder fetches your CV from the Lattes Platform and builds the base of the site. On the next screen, you choose what goes in.',
+    'Endereço ou ID do seu currículo': 'Address or ID of your CV',
+    'Buscar currículo': 'Fetch CV',
+    'Buscando…': 'Fetching…',
+    'O ID Lattes tem 16 números e aparece no seu currículo, abaixo da foto, e no fim do endereço da página. Para achar o seu, procure seu nome na {busca}.':
+      'The Lattes ID has 16 digits and appears on your CV, below the photo, and at the end of the page address. To find yours, search for your name in the {busca}.',
     'busca do Lattes': 'Lattes search',
-    'Com o currículo aberto, aperte <kbd>Ctrl</kbd> + <kbd>S</kbd> (no Mac, <kbd>⌘</kbd> + <kbd>S</kbd>) e salve. No Safari, escolha o formato <em>Código-fonte da página</em>.':
-      'With the CV open, press <kbd>Ctrl</kbd> + <kbd>S</kbd> (on a Mac, <kbd>⌘</kbd> + <kbd>S</kbd>) and save. In Safari, choose the <em>Page Source</em> format.',
-    'Traga para cá o arquivo <code>.html</code> que foi salvo. A pasta que o navegador cria junto não é necessária.':
-      'Bring the saved <code>.html</code> file here. The folder the browser creates alongside it is not needed.',
+    'O construtor lê só a parte pública do currículo, direto da Plataforma Lattes, aqui no seu navegador.':
+      'The builder reads only the public part of your CV, straight from the Lattes Platform, here in your browser.',
+    'Tenho um arquivo': 'I have a file',
+    'Já fez seu site aqui e quer continuar editando em outro computador? Traga o <code>index.html</code> do seu site. Também serve o currículo em XML, baixado na Plataforma Lattes (descompacte o arquivo <code>.zip</code> antes).':
+      'Already made your site here and want to keep editing on another computer? Bring the <code>index.html</code> of your site. The CV in XML, downloaded from the Lattes Platform, also works (unzip the <code>.zip</code> file first).',
     'Arraste o arquivo aqui': 'Drag the file here',
     'ou clique para escolher': 'or click to choose',
     'O arquivo é lido no seu navegador e não sai do seu computador.': 'The file is read in your browser and never leaves your computer.',
-    'Já fez seu site aqui e quer continuar editando em outro computador? Traga o <code>index.html</code> do seu site do mesmo jeito.':
-      'Already made your site here and want to keep editing on another computer? Bring the <code>index.html</code> of your site the same way.',
-    'Voltar para o conteúdo, sem trocar o arquivo': 'Back to content, without changing the file',
+    'Voltar para o conteúdo, sem buscar de novo': 'Back to content, without fetching again',
     'Não tenho Lattes, prefiro preencher à mão': 'I don’t have a Lattes CV, I’d rather fill it in by hand',
-    'Não consegui ler este arquivo. Confira se é a página do currículo salva pelo navegador (arquivo .html).':
-      'Could not read this file. Check that it is the CV page saved by the browser (.html file).',
+    'Esse é o arquivo compactado (.zip) que o Lattes baixa. Descompacte-o e traga o arquivo .xml que está dentro.':
+      'This is the compressed (.zip) file that Lattes downloads. Unzip it and bring the .xml file inside.',
+    'Não consegui ler este arquivo. Confira se é o index.html do seu site ou o currículo em XML baixado no Lattes.':
+      'Could not read this file. Check that it is the index.html of your site or the CV in XML downloaded from Lattes.',
+    'Não consegui ler o currículo que veio da Plataforma Lattes. Tente de novo em alguns minutos.':
+      'Could not read the CV that came from the Lattes Platform. Try again in a few minutes.',
     'Não consegui abrir esta imagem.': 'Could not open this image.',
     // conteúdo
     'Dados do Lattes atualizado em {data}.': 'Data from Lattes, updated on {data}.',
     'Dados do Lattes.': 'Data from Lattes.',
-    'Usar outro arquivo': 'Use another file',
+    'Atualizar do Lattes': 'Update from Lattes',
     'Nome': 'Name',
     'Linha abaixo do nome': 'Line below the name',
     'Ex.: Professora na Universidade X': 'E.g.: Professor at University X',
@@ -382,7 +389,10 @@
   // temaPrevia: a prévia mostra o site no claro ou no escuro (só faz diferença no modo automático).
   // idiomaPrevia: idem para o idioma, quando o site sai em português e inglês. bioAtivo: qual editor
   // de apresentação (pt ou en) recebeu o foco por último, para os links e o menu de contexto.
-  const ui = { erro: '', editando: null, expandidas: new Set(), textoCompleto: new Set(), largura: 1280, temaPrevia: 'claro', idiomaPrevia: 'pt', bioAtivo: 'bio' };
+  // A prévia começa como o navegador de quem constrói mostraria o site: com o modo escuro ligado no
+  // navegador (o Chrome tem o seu, à parte do sistema), o site publicado abre escuro no modo automático.
+  const escuroNoNavegador = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const ui = { erro: '', editando: null, expandidas: new Set(), textoCompleto: new Set(), largura: 1280, temaPrevia: escuroNoNavegador ? 'escuro' : 'claro', idiomaPrevia: 'pt', bioAtivo: 'bio', buscando: false, idLattes: '', erroArquivo: false };
   let estado = carregar() || novoEstado();
 
   // ---------- estado ----------
@@ -488,26 +498,55 @@
     }, 250);
   }
 
+  // O texto do Lattes de um item, sem as edições feitas aqui.
+  function original(it) {
+    const o = Object.assign({}, it);
+    for (const c of ['titulo', 'detalhe']) if (it[c + 'Original'] != null) o[c] = it[c + 'Original'];
+    return o;
+  }
+
+  // Chaves para reconhecer um item quando o código não bate, da mais à menos estrita: o mesmo texto; o
+  // título da obra e o ano; o começo do texto; o título e o ano. Pontuação, acentos e maiúsculas não contam. É o que reconhece, ao importar pela primeira vez
+  // da Plataforma Lattes, os itens lidos antes da página salva: a página escrevia "?" no lugar das
+  // aspas e dos travessões e pulava alguns campos, e a referência da produção não sai idêntica.
+  function chavesTexto(sid, it) {
+    const n = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const chaves = ['t|' + sid + '|' + n(it.titulo) + '|' + n(it.detalhe)];
+    if (it.obra) chaves.push('o|' + sid + '|' + n(it.obra) + '|' + String(it.periodo || '').slice(0, 4));
+    chaves.push('c|' + sid + '|' + n(it.titulo).slice(0, 60) + '|' + n(it.detalhe).slice(0, 40));
+    chaves.push('a|' + sid + '|' + n(it.titulo) + '|' + String(it.periodo || '').slice(0, 4));
+    return chaves;
+  }
+
   // Importar de novo (currículo atualizado) mantém o que a pessoa já decidiu e editou.
   function aplicarLattes(dados) {
     // Os itens de antes, pelo código (seção, período, título e detalhe do Lattes) e, para quando o
     // período mudou ("2020 - Atual" virou "2020 - 2025"), pelo texto sem o período, quando é único.
     const anteriores = new Map();
     const porTexto = new Map();
-    const chaveTexto = (sid, it) => [sid, it.tituloOriginal != null ? it.tituloOriginal : it.titulo, it.detalheOriginal != null ? it.detalheOriginal : it.detalhe].join('|');
     for (const s of estado.secoes) for (const it of s.itens) {
-      anteriores.set(it.id, it);
-      const k = chaveTexto(s.id, it);
-      porTexto.set(k, porTexto.has(k) ? null : it); // null: repetido, não serve para casar
+      anteriores.set(it.id, (anteriores.get(it.id) || []).concat(it));
+      for (const k of chavesTexto(s.id, original(it))) porTexto.set(k, (porTexto.get(k) || []).concat(it));
     }
     // O casamento pelo texto só vale para um item de antes que sumiu do Lattes (senão um item novo de
     // texto igual, uma banca repetida em outro ano, herdaria as escolhas do antigo), e uma vez só.
+    // Itens de texto igual (o mesmo curso cadastrado duas vezes no Lattes) casam na ordem em que vêm.
     const idsNovos = new Set(dados.secoes.flatMap(s => s.itens.map(it => it.id)));
+    const usados = new Set();
+    // Pelo código. Dois itens iguais no Lattes têm o mesmo código: casam na ordem em que vêm.
+    const peloCodigo = id => {
+      const antes = (anteriores.get(id) || []).find(a => !usados.has(a));
+      if (antes) usados.add(antes);
+      return antes || null;
+    };
     const peloTexto = (sid, it) => {
-      const antes = porTexto.get(chaveTexto(sid, it));
-      if (!antes || idsNovos.has(antes.id)) return null;
-      porTexto.set(chaveTexto(sid, it), null);
-      return antes;
+      for (const k of chavesTexto(sid, it)) {
+        const antes = (porTexto.get(k) || []).find(a => !idsNovos.has(a.id) && !usados.has(a));
+        if (!antes) continue;
+        usados.add(antes);
+        return antes;
+      }
+      return null;
     };
     const reimportacao = anteriores.size > 0;
     const ocultos = new Set(estado.ocultos || []); // tirados do site antes de reabrir um index.html
@@ -523,7 +562,7 @@
       const ligada = s.tipo === 'producao' ? PRODUCOES_LIGADAS.test(s.titulo) : SECOES_LIGADAS.test(s.id);
       return Object.assign({}, s, {
         itens: s.itens.map(it => {
-          const antes = anteriores.get(it.id) || peloTexto(s.id, it);
+          const antes = peloCodigo(it.id) || peloTexto(s.id, it);
           if (antes) {
             if (antes.destaque) destaques++;
             const guardado = {
@@ -1656,7 +1695,7 @@
       publicacao: Object.assign(base.publicacao, dados.publicacao),
       reaberto: true,
       // Guardado em português; a tela traduz na hora de mostrar.
-      avisos: dados.fonte ? ['Site reaberto a partir do index.html, que guarda só o que estava publicado. Para ver de novo todas as produções do Lattes, use “Usar outro arquivo” e traga a página atualizada do currículo: suas escolhas continuam.'] : [],
+      avisos: dados.fonte ? ['Site reaberto a partir do index.html, que guarda só o que estava publicado. Para ver de novo todas as produções do Lattes, use “Atualizar do Lattes”: suas escolhas continuam.'] : [],
     });
     // O PDF próprio também vem da página: o endereço data: do botão da aba CV de cada versão (a versão
     // que pega o PDF emprestado da outra não tem endereço). Nome e páginas vêm das escolhas guardadas.
@@ -1688,7 +1727,7 @@
         <ol class="passos">
           <li>${_('No GitHub, abra o repositório <code>seu-usuario.github.io</code>, clique em <code>index.html</code> e depois no botão de baixar (<em>Download raw file</em>).')}</li>
           <li>${_('Traga o arquivo para cá.')}</li>
-          <li>${_('Na tela seguinte, importe a página atualizada do currículo para trazer as produções novas. O que você já tinha escolhido e escrito continua.')}</li>
+          <li>${_('Na tela seguinte, busque o currículo de novo para trazer as produções novas. O que você já tinha escolhido e escrito continua.')}</li>
         </ol>
         <label class="soltar" id="soltar">
           <input type="file" accept=".html,.htm,text/html" class="invisivel" data-arquivo="lattes">
@@ -1706,23 +1745,31 @@
       <section class="cartao">
         <h1>${estado.reaberto && estado.fonte ? _('Traga o Lattes atualizado') : _('Traga seu currículo Lattes')}</h1>
         <p class="sub">${estado.reaberto && estado.fonte
-          ? _('Seu site voltou com as suas escolhas, os textos e a foto. Agora importe a página atualizada do currículo para entrar o que é novo: o que você já escolheu, escreveu e destacou continua.')
-          : _('O construtor lê a página pública do seu currículo e monta a base do site. Na próxima tela, você escolhe o que entra.')}</p>
-        <ol class="passos">
-          <li>${_('Abra seu currículo na {busca} e resolva o “Não sou um robô”.', { busca: `<a href="https://buscatextual.cnpq.br/buscatextual/busca.do" target="_blank" rel="noopener">${_('busca do Lattes')}</a>` })}</li>
-          <li>${_('Com o currículo aberto, aperte <kbd>Ctrl</kbd> + <kbd>S</kbd> (no Mac, <kbd>⌘</kbd> + <kbd>S</kbd>) e salve. No Safari, escolha o formato <em>Código-fonte da página</em>.')}</li>
-          <li>${_('Traga para cá o arquivo <code>.html</code> que foi salvo. A pasta que o navegador cria junto não é necessária.')}</li>
-        </ol>
-        <label class="soltar" id="soltar">
-          <input type="file" accept=".html,.htm,text/html" class="invisivel" data-arquivo="lattes">
-          <strong>${_('Arraste o arquivo aqui')}</strong>
-          <span>${_('ou clique para escolher')}</span>
-        </label>
+          ? _('Seu site voltou com as suas escolhas, os textos e a foto. Agora busque o currículo de novo para entrar o que é novo: o que você já escolheu, escreveu e destacou continua.')
+          : _('O construtor busca seu currículo na Plataforma Lattes e monta a base do site. Na próxima tela, você escolhe o que entra.')}</p>
+        <form class="buscar-lattes" id="buscar-lattes">
+          <label class="campo" for="id-lattes">${_('Endereço ou ID do seu currículo')}</label>
+          <div class="linha-busca">
+            <input type="text" id="id-lattes" name="lattes" inputmode="url" autocomplete="off" spellcheck="false"
+              placeholder="lattes.cnpq.br/1234567890123456" value="${esc(ui.idLattes || (estado.fonte && estado.fonte.id) || '')}"${ui.buscando ? ' disabled' : ''}>
+            <button type="submit" class="botao"${ui.buscando ? ' disabled' : ''}>${ui.buscando ? _('Buscando…') : _('Buscar currículo')}</button>
+          </div>
+        </form>
+        <p class="dica">${_('O ID Lattes tem 16 números e aparece no seu currículo, abaixo da foto, e no fim do endereço da página. Para achar o seu, procure seu nome na {busca}.', { busca: `<a href="https://busca-cv-lattes.cnpq.br/" target="_blank" rel="noopener">${_('busca do Lattes')}</a>` })}</p>
         <p class="erro" role="alert"${ui.erro ? '' : ' hidden'}>${esc(ui.erro)}</p>
-        <p class="privacidade">${_('O arquivo é lido no seu navegador e não sai do seu computador.')}</p>
-        <p class="dica">${_('Já fez seu site aqui e quer continuar editando em outro computador? Traga o <code>index.html</code> do seu site do mesmo jeito.')}</p>
+        <p class="privacidade">${_('O construtor lê só a parte pública do currículo, direto da Plataforma Lattes, aqui no seu navegador.')}</p>
+        <details class="outras-formas"${ui.erro && ui.erroArquivo ? ' open' : ''}>
+          <summary>${_('Tenho um arquivo')}</summary>
+          <p>${_('Já fez seu site aqui e quer continuar editando em outro computador? Traga o <code>index.html</code> do seu site. Também serve o currículo em XML, baixado na Plataforma Lattes (descompacte o arquivo <code>.zip</code> antes).')}</p>
+          <label class="soltar" id="soltar">
+            <input type="file" accept=".html,.htm,.xml,text/html,text/xml,application/xml" class="invisivel" data-arquivo="lattes">
+            <strong>${_('Arraste o arquivo aqui')}</strong>
+            <span>${_('ou clique para escolher')}</span>
+          </label>
+          <p class="privacidade">${_('O arquivo é lido no seu navegador e não sai do seu computador.')}</p>
+        </details>
         <p class="alternativa">${estado.fonte
-          ? `<button type="button" class="link" data-acao="voltar-conteudo">${_('Voltar para o conteúdo, sem trocar o arquivo')}</button>`
+          ? `<button type="button" class="link" data-acao="voltar-conteudo">${_('Voltar para o conteúdo, sem buscar de novo')}</button>`
           : `<button type="button" class="link" data-acao="sem-lattes">${_('Não tenho Lattes, prefiro preencher à mão')}</button>`}</p>
       </section>`;
   }
@@ -1734,7 +1781,7 @@
     const primeiraProducao = estado.secoes.findIndex(s => s.tipo === 'producao');
     return `
       ${f ? `<p class="origem">${f.atualizadoEm ? _('Dados do Lattes atualizado em {data}.', { data: esc(f.atualizadoEm) }) : _('Dados do Lattes.')}
-        <button type="button" class="link" data-acao="trocar-lattes">${_('Usar outro arquivo')}</button></p>` : ''}
+        <button type="button" class="link" data-acao="trocar-lattes">${_('Atualizar do Lattes')}</button></p>` : ''}
       ${estado.avisos.length || ingles ? `<div class="aviso">
         ${ingles ? `<p><strong>${_('Sem tradução automática.')}</strong> ${_('Versão em inglês do site: não há tradução automática. Os campos “Em inglês” desta tela são opcionais, e o que ficar vazio aparece em português. Nas listas abaixo, o lápis (✎) de cada item abre também os campos em inglês.')}</p>` : ''}
         ${estado.avisos.map(a => `<p>${esc(_(a))}</p>`).join('')}</div>` : ''}
@@ -2080,10 +2127,17 @@
 
   async function importar(arquivo) {
     ui.erro = '';
+    ui.erroArquivo = true;
     try {
-      const texto = Lattes.decodificar(await arquivo.arrayBuffer());
-      // O mesmo campo aceita o index.html de um site feito aqui, para continuar editando.
+      const bytes = await arquivo.arrayBuffer();
+      if (/^PK/.test(String.fromCharCode.apply(null, new Uint8Array(bytes.slice(0, 2))))) {
+        throw Object.assign(new Error(_('Esse é o arquivo compactado (.zip) que o Lattes baixa. Descompacte-o e traga o arquivo .xml que está dentro.')), { amigavel: true });
+      }
+      const texto = Lattes.decodificar(bytes);
+      // O mesmo campo aceita o index.html de um site feito aqui, para continuar editando, o XML que o
+      // dono do currículo baixa no Lattes e a página do currículo salva antes da mudança de 2026.
       if (texto.includes('id="dados-do-construtor"')) reabrirSite(texto);
+      else if (/<CURRICULO-VITAE[\s>]/.test(texto)) estado = aplicarLattes(LattesXml.lerXml(texto));
       else estado = aplicarLattes(Lattes.lerHtml(texto));
       ui.expandidas.clear();
       ui.textoCompleto.clear();
@@ -2093,8 +2147,34 @@
       window.scrollTo(0, 0);
     } catch (e) {
       console.error(e);
-      ui.erro = e.amigavel ? e.message : _('Não consegui ler este arquivo. Confira se é a página do currículo salva pelo navegador (arquivo .html).');
+      ui.erro = e.amigavel ? e.message : _('Não consegui ler este arquivo. Confira se é o index.html do seu site ou o currículo em XML baixado no Lattes.');
       render();
+    }
+  }
+
+  // Busca o currículo na Plataforma Lattes pelo endereço ou pelo ID.
+  async function buscarLattes(entrada) {
+    ui.erro = '';
+    ui.erroArquivo = false;
+    ui.idLattes = entrada;
+    ui.buscando = true;
+    render();
+    try {
+      const dados = await LattesXml.buscar(entrada);
+      estado = aplicarLattes(dados);
+      ui.idLattes = '';
+      ui.expandidas.clear();
+      ui.textoCompleto.clear();
+      ui.editando = null;
+      salvar();
+      window.scrollTo(0, 0);
+    } catch (e) {
+      console.error(e);
+      ui.erro = e.amigavel ? e.message : _('Não consegui ler o currículo que veio da Plataforma Lattes. Tente de novo em alguns minutos.');
+    } finally {
+      ui.buscando = false;
+      render();
+      if (ui.erro) { const campo = document.getElementById('id-lattes'); if (campo) campo.focus(); }
     }
   }
 
@@ -2411,6 +2491,12 @@
     salvar();
     trocarItem(si, ii);
   }
+
+  app.addEventListener('submit', e => {
+    if (e.target.id !== 'buscar-lattes') return;
+    e.preventDefault();
+    if (!ui.buscando) buscarLattes(e.target.elements.lattes.value);
+  });
 
   app.addEventListener('keydown', e => {
     if (e.target.classList && e.target.classList.contains('editor-bio') && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {

@@ -36,7 +36,7 @@ O mesmo currículo, com outras escolhas de fundo, cor, fonte e estrutura:
 
 ## O que você precisa
 
-- **Seu Currículo Lattes**, aberto no navegador. Quem não tem Lattes pode preencher tudo à mão.
+- **O endereço do seu Currículo Lattes**, ou só o ID de 16 números. Quem não tem Lattes pode preencher tudo à mão.
 - **Uma conta no GitHub.** É gratuita e leva dois minutos para criar. Você só precisa dela na última etapa.
 - **Uns vinte minutos.** Tudo o que você faz fica salvo no seu navegador, então dá para parar e continuar depois.
 
@@ -52,9 +52,9 @@ Escolha o fundo, a cor de destaque, a fonte, a estrutura da página, o formato d
 
 ### 2. Lattes
 
-Abra seu currículo na busca do Lattes, salve a página com <kbd>Ctrl</kbd> + <kbd>S</kbd> e arraste o arquivo salvo para o construtor. O currículo é lido ali mesmo, no seu navegador.
+Cole o endereço do seu currículo (por exemplo, `lattes.cnpq.br/1234567890123456`) ou só o ID e clique em **Buscar currículo**. O construtor busca a parte pública do currículo direto na Plataforma Lattes, pelo seu navegador. Também serve o currículo em XML que você baixa na própria Plataforma Lattes.
 
-![Etapa Lattes: instruções para salvar a página do currículo e a área para arrastar o arquivo](prints/lattes.png)
+![Etapa Lattes: o campo para o endereço ou o ID do currículo](prints/lattes.png)
 
 ### 3. Conteúdo
 
@@ -86,7 +86,7 @@ Por isso ele não compete com o Lattes nem o substitui. **As produções continu
 
 O site é um arquivo só, e esse arquivo guarda as suas escolhas: cores, textos, o que entrou e o que ficou de fora. Por isso o PageLattes consegue reler o site que ele mesmo gerou.
 
-- **Mudou algo no Lattes?** Salve a página do currículo de novo e importe na etapa Lattes. As produções novas entram; o que você já tinha escolhido, escrito e destacado continua como estava.
+- **Mudou algo no Lattes?** Na etapa Lattes, busque o currículo de novo. As produções novas entram; o que você já tinha escolhido, escrito e destacado continua como estava.
 - **Quer trocar a cor, mexer no texto ou tirar um item?** No mesmo navegador, está tudo salvo: abra o construtor, ajuste e baixe o `index.html` de novo. Em outro computador, comece pela etapa **0 Atualizar** e traga o `index.html` que está publicado no seu GitHub.
 - **Para colocar no ar**, envie o arquivo novo pela mesma página do GitHub. Como o nome é o mesmo, ele entra no lugar do antigo.
 
@@ -129,7 +129,7 @@ O site sai também com uma aba **CV**: o mesmo conteúdo, num currículo em form
 
 ## Seus dados ficam com você
 
-O construtor roda inteiro no seu navegador: o currículo, a foto e os textos não são enviados a servidor nenhum. O site mostra só o que já está público no seu Lattes, e só o que você escolheu mostrar.
+O construtor roda inteiro no seu navegador: ele busca o currículo direto na Plataforma Lattes, e o currículo, a foto e os textos não são enviados a servidor nenhum. O e-mail do currículo não é trazido; você escreve o que quiser mostrar. O site mostra só o que já está público no seu Lattes, e só o que você escolheu mostrar.
 
 O PageLattes é um projeto independente, sem vínculo com o CNPq ou com a Plataforma Lattes.
 
@@ -149,7 +149,8 @@ e abra `http://localhost:8765`.
 | --- | --- |
 | `index.html`, `css/construtor.css` | A casca do construtor. O visual é preto e branco de propósito, para não se confundir com as cores do site em construção. |
 | `js/app.js` | As telas, o estado e o fluxo entre as etapas. O progresso fica no `localStorage`. |
-| `js/lattes.js` | O leitor da página pública do Lattes. Foi construído e testado sobre páginas reais de currículos, de perfis variados. |
+| `js/lattes-xml.js` | Busca o currículo na API pública que alimenta a página do Lattes (`busca-cv-lattes-api.cnpq.br`, desde 2026) e lê o XML no formato oficial do CNPq, o mesmo do arquivo que o dono do currículo baixa. A saída é a mesma do leitor da página antiga. A API não é documentada: se mudar, o XML baixado continua servindo. |
+| `js/lattes.js` | O leitor da página do Lattes salva pelo navegador, de antes de 2026, e as utilidades de texto que os dois leitores dividem. Foi construído e testado sobre páginas reais de currículos, de perfis variados. |
 | `js/site.js` | Gera o HTML do site final. As escolhas vão embutidas num `<script type="application/json">`, que é o que a etapa Atualizar relê. |
 | `js/cv.js` | O currículo em formato neutro: monta, a partir do conteúdo do site, o modelo que vira a aba CV (HTML) e o PDF. |
 | `js/pdf.js` | Um gerador de PDF mínimo, sem dependências: páginas A4, as quatro Times padrão do PDF (nenhuma fonte embutida), links e compressão pelo próprio navegador (`CompressionStream`). |

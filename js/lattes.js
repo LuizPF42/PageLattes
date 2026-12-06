@@ -654,5 +654,7 @@
     return (h >>> 0).toString(36);
   }
 
-  return { decodificar, lerHtml, ler, separarLimpa };
+  // As utilidades de texto também servem ao leitor do XML (lattes-xml.js), para os dois leitores
+  // escreverem igual: o código de cada item sai do texto, e texto igual dá código igual.
+  return { decodificar, lerHtml, ler, separarLimpa, util: { limpa, semPonto, item, hash, cursoComNivel, GRUPOS } };
 });
