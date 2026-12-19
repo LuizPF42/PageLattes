@@ -4,7 +4,7 @@
   "description": "Testes do construtor PageLattes",
   "scripts": {
     "dev": "node scripts/dev.cjs",
-    "test": "node --test tests/unit.test.cjs",
+    "test": "node --test tests/unit.test.cjs tests/worker.test.cjs",
     "test:browser": "node --test --test-concurrency=1 tests/browser.test.cjs",
     "test:all": "npm test && npm run test:browser"
   },

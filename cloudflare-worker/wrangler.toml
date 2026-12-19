@@ -1,0 +1,8 @@
+name = "pagelattes-lattes-proxy"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-19"
+workers_dev = true
+
+# Separe as origens por vírgula, sem barra no final.
+# Em produção, mantenha somente os endereços que realmente precisam do proxy.
+vars = { ALLOWED_ORIGINS = "https://luizpf42.github.io,http://127.0.0.1:7100,http://localhost:7100,http://127.0.0.1:8765,http://localhost:8765" }

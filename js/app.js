@@ -201,8 +201,8 @@
     'O ID Lattes tem 16 números e aparece no seu currículo, abaixo da foto, e no fim do endereço da página. Para achar o seu, procure seu nome na {busca}.':
       'The Lattes ID has 16 digits and appears on your CV, below the photo, and at the end of the page address. To find yours, search for your name in the {busca}.',
     'busca do Lattes': 'Lattes search',
-    'O construtor lê só a parte pública do currículo, direto da Plataforma Lattes, aqui no seu navegador.':
-      'The builder reads only the public part of your CV, straight from the Lattes Platform, here in your browser.',
+    'O construtor lê só a parte pública do currículo. A busca pode ser encaminhada por um proxy; seus textos e sua foto continuam no navegador.':
+      'The builder reads only the public part of your CV. The lookup may be forwarded by a proxy; your texts and photo stay in your browser.',
     'Tenho um arquivo': 'I have a file',
     'Já fez seu site aqui e quer continuar editando em outro computador? Traga o <code>index.html</code> do seu site. Também serve o currículo em XML, baixado na Plataforma Lattes (descompacte o arquivo <code>.zip</code> antes).':
       'Already made your site here and want to keep editing on another computer? Bring the <code>index.html</code> of your site. The CV in XML, downloaded from the Lattes Platform, also works (unzip the <code>.zip</code> file first).',
@@ -1757,7 +1757,7 @@
         </form>
         <p class="dica">${_('O ID Lattes tem 16 números e aparece no seu currículo, abaixo da foto, e no fim do endereço da página. Para achar o seu, procure seu nome na {busca}.', { busca: `<a href="https://busca-cv-lattes.cnpq.br/" target="_blank" rel="noopener">${_('busca do Lattes')}</a>` })}</p>
         <p class="erro" role="alert"${ui.erro ? '' : ' hidden'}>${esc(ui.erro)}</p>
-        <p class="privacidade">${_('O construtor lê só a parte pública do currículo, direto da Plataforma Lattes, aqui no seu navegador.')}</p>
+        <p class="privacidade">${_('O construtor lê só a parte pública do currículo. A busca pode ser encaminhada por um proxy; seus textos e sua foto continuam no navegador.')}</p>
         <details class="outras-formas"${ui.erro && ui.erroArquivo ? ' open' : ''}>
           <summary>${_('Tenho um arquivo')}</summary>
           <p>${_('Já fez seu site aqui e quer continuar editando em outro computador? Traga o <code>index.html</code> do seu site. Também serve o currículo em XML, baixado na Plataforma Lattes (descompacte o arquivo <code>.zip</code> antes).')}</p>
@@ -2170,6 +2170,7 @@
       window.scrollTo(0, 0);
     } catch (e) {
       console.error(e);
+      ui.erroArquivo = e.codigo === 'bloqueio' || e.codigo === 'rede';
       ui.erro = e.amigavel ? e.message : _('Não consegui ler o currículo que veio da Plataforma Lattes. Tente de novo em alguns minutos.');
     } finally {
       ui.buscando = false;
