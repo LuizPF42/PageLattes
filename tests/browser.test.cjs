@@ -1,0 +1,160 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { estado } = require('./fixture.cjs');
+
+const root = path.resolve(__dirname, '..');
+let puppeteer;
+try {
+  puppeteer = require('../prints/node_modules/puppeteer-core');
+} catch (e) {
+  throw new Error('Instale a ferramenta de navegador com "npm ci --prefix prints".');
+}
+
+const navegador = [
+  process.env.CHROME,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+].find(p => p && fs.existsSync(p));
+if (!navegador) throw new Error('Chrome ou Edge não encontrado. Indique o executável na variável CHROME.');
+
+let server;
+let browser;
+let base;
+let temp;
+const mime = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.woff2': 'font/woff2',
+};
+
+before(async () => {
+  server = http.createServer((req, res) => {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const arquivo = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
+    if (!arquivo.startsWith(root + path.sep) || !fs.existsSync(arquivo) || !fs.statSync(arquivo).isFile()) {
+      res.writeHead(404); res.end('Not found'); return;
+    }
+    res.writeHead(200, { 'Content-Type': mime[path.extname(arquivo)] || 'application/octet-stream' });
+    fs.createReadStream(arquivo).pipe(res);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  base = `http://127.0.0.1:${server.address().port}/`;
+  browser = await puppeteer.launch({ executablePath: navegador, headless: true, args: ['--hide-scrollbars', '--lang=pt-BR'] });
+  temp = fs.mkdtempSync(path.join(root, '.teste-'));
+});
+
+after(async () => {
+  if (browser) await browser.close();
+  if (server) await new Promise(resolve => server.close(resolve));
+  if (temp) fs.rmSync(temp, { recursive: true, force: true });
+});
+
+async function paginaComEstado(t) {
+  const page = await browser.newPage();
+  page.erros = [];
+  page.on('pageerror', e => page.erros.push(e.message));
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.goto(base, { waitUntil: 'networkidle0' });
+  await page.evaluate(s => localStorage.setItem('construtor-site:v1', JSON.stringify(s)), estado());
+  await page.reload({ waitUntil: 'networkidle0' });
+  await page.waitForSelector('#nome');
+  t.after(async () => {
+    assert.deepEqual(page.erros, [], 'Erros JavaScript na página');
+    await page.close();
+  });
+  return page;
+}
+
+async function esperarGravacao(page) {
+  await page.waitForFunction(() => {
+    const s = JSON.parse(localStorage.getItem('construtor-site:v1'));
+    return s.secoes[0].itens.every(it => !it.destaque);
+  });
+}
+
+test('regressão: desmarcar um item remove imediatamente o cartão de destaque', { timeout: 30000 }, async t => {
+  const page = await paginaComEstado(t);
+  assert.equal(await page.$$eval('.editor-destaque', els => els.length), 1);
+  await page.click('input[data-marcar="0:0"]');
+  await page.waitForFunction(() => document.querySelectorAll('.editor-destaque').length === 0);
+  assert.match(await page.$eval('#resumo-selecao', el => el.textContent), /0 de 5 destaques/);
+  assert.equal(await page.$eval('.estrela', el => el.getAttribute('aria-pressed')), 'false');
+  await esperarGravacao(page);
+  await page.reload({ waitUntil: 'networkidle0' });
+  assert.equal(await page.$$eval('.editor-destaque', els => els.length), 0);
+});
+
+test('regressão: desmarcar todos remove os cartões e persiste a remoção', { timeout: 30000 }, async t => {
+  const page = await paginaComEstado(t);
+  await page.click('[data-acao="nenhum"][data-secao="0"]');
+  await page.waitForFunction(() => document.querySelectorAll('.editor-destaque').length === 0);
+  assert.match(await page.$eval('#resumo-selecao', el => el.textContent), /0 de 5 destaques/);
+  await esperarGravacao(page);
+  await page.reload({ waitUntil: 'networkidle0' });
+  assert.equal(await page.$$eval('.editor-destaque', els => els.length), 0);
+});
+
+test('XML oficial: lê identificação e resumo sem serviço externo', { timeout: 30000 }, async t => {
+  const page = await paginaComEstado(t);
+  const dados = await page.evaluate(() => {
+    const xml = `<?xml version="1.0"?><CURRICULO-VITAE NUMERO-IDENTIFICADOR="1234567890123456" DATA-ATUALIZACAO="19122026"><DADOS-GERAIS NOME-COMPLETO="Pessoa XML" NOME-EM-CITACOES-BIBLIOGRAFICAS="PESSOA, X."><RESUMO-CV TEXTO-RESUMO-CV-RH="Resumo de teste."/></DADOS-GERAIS></CURRICULO-VITAE>`;
+    const d = LattesXml.lerXml(xml);
+    return { nome: d.perfil.nome, bio: d.perfil.bio, id: d.fonte.id };
+  });
+  assert.deepEqual(dados, { nome: 'Pessoa XML', bio: 'Resumo de teste.', id: '1234567890123456' });
+});
+
+test('fluxo: revisão, download com PDF, reabertura e site móvel', { timeout: 45000 }, async t => {
+  const page = await paginaComEstado(t);
+  await page.click('.barra [data-acao="continuar"]');
+  await page.waitForFunction(() => {
+    const f = document.getElementById('previa');
+    return f && f.contentDocument && f.contentDocument.querySelector('h1');
+  });
+  assert.equal(await page.$eval('#previa', f => f.contentDocument.querySelector('h1').textContent), 'Pessoa de Teste');
+
+  await page.click('[data-acao="continuar"]');
+  await page.waitForSelector('[data-acao="baixar"]');
+  await page.evaluate(() => { window.showSaveFilePicker = undefined; });
+  const cdp = await page.createCDPSession();
+  await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: temp, eventsEnabled: true });
+  await page.click('[data-acao="baixar"]');
+
+  let arquivo;
+  for (let i = 0; i < 100; i++) {
+    await new Promise(r => setTimeout(r, 100));
+    if (fs.existsSync(path.join(temp, 'index.html')) && !fs.readdirSync(temp).some(n => n.endsWith('.crdownload'))) {
+      arquivo = path.join(temp, 'index.html'); break;
+    }
+  }
+  assert.ok(arquivo, 'O index.html não foi baixado');
+  const html = fs.readFileSync(arquivo, 'utf8');
+  assert.ok(html.includes('id="dados-do-construtor"'));
+  assert.ok(html.includes('data:application/pdf;base64,'));
+  assert.ok(html.includes('https://pessoa-teste.github.io/'));
+
+  await page.goto(base, { waitUntil: 'networkidle0' });
+  await page.click('[data-ir="atualizar"]');
+  const upload = await page.waitForSelector('input[data-arquivo="lattes"]');
+  await upload.uploadFile(arquivo);
+  await page.waitForSelector('[data-acao="voltar-conteudo"]');
+  await page.click('[data-acao="voltar-conteudo"]');
+  assert.equal(await page.$eval('#nome', el => el.value), 'Pessoa de Teste');
+
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+  await page.goto('file:///' + arquivo.replace(/\\/g, '/'), { waitUntil: 'load' });
+  const mobile = await page.evaluate(() => ({
+    nome: document.querySelector('h1').textContent,
+    semRolagemHorizontal: document.documentElement.scrollWidth <= window.innerWidth + 1,
+    linksDoi: document.querySelectorAll('a[href*="doi.org/"]').length,
+  }));
+  assert.equal(mobile.nome, 'Pessoa de Teste');
+  assert.ok(mobile.semRolagemHorizontal);
+  assert.ok(mobile.linksDoi >= 1);
+});
