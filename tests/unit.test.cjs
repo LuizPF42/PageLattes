@@ -131,3 +131,19 @@ test('busca Lattes: identifica bloqueio de origem para oferecer o XML', async ()
     erro => erro.codigo === 'bloqueio' && erro.amigavel,
   );
 });
+
+test('busca Lattes: informa limite de requisições sem cair no acesso direto', async () => {
+  const chamadas = [];
+  await assert.rejects(
+    LattesXml.buscar('1234567890123456', {
+      proxy: 'https://proxy.example',
+      fetch: async url => {
+        chamadas.push(url);
+        return new Response(null, { status: 429 });
+      },
+    }),
+    erro => erro.codigo === 'limite' && erro.amigavel,
+  );
+  assert.equal(chamadas.length, 1);
+  assert.ok(chamadas[0].startsWith('https://proxy.example/'));
+});

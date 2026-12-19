@@ -44,6 +44,7 @@
     'codigo-k': 'Esse endereço usa o código antigo da busca (começa com K), que não serve aqui. Abra o currículo e copie o ID Lattes, de 16 números, que aparece abaixo da foto.',
     rede: 'Não consegui falar com a Plataforma Lattes agora. A conexão pode ter falhado ou o CNPq pode ter recusado este site. Tente de novo ou use “Tenho um arquivo” abaixo para enviar o XML do currículo.',
     bloqueio: 'A Plataforma Lattes recusou a busca automática feita por este site. Use “Tenho um arquivo” abaixo: baixe o currículo em XML na Plataforma Lattes, descompacte o .zip e envie o arquivo .xml.',
+    limite: 'Muitas buscas em pouco tempo. Aguarde um minuto e tente de novo.',
     'nao-lattes': 'Não reconheci este arquivo como um currículo Lattes em XML.',
   };
 
@@ -53,6 +54,7 @@
     [MENSAGENS['codigo-k']]: 'This address uses the old search code (starting with K), which does not work here. Open the CV and copy the 16-digit Lattes ID shown below the photo.',
     [MENSAGENS.rede]: 'Could not reach the Lattes Platform right now. The connection may have failed or CNPq may have refused this site. Try again or use “I have a file” below to upload your CV as XML.',
     [MENSAGENS.bloqueio]: 'The Lattes Platform refused this site’s automatic request. Use “I have a file” below: download your CV as XML from the Lattes Platform, unzip the .zip file, and upload the .xml file.',
+    [MENSAGENS.limite]: 'Too many lookups in a short time. Wait a minute and try again.',
     [MENSAGENS['nao-lattes']]: 'This file does not look like a Lattes CV in XML.',
   });
 
@@ -86,6 +88,7 @@
       let r;
       try { r = await f(base + caminho, { credentials: 'omit' }); } catch (e) { throw erro('rede'); }
       if (r.status === 401 || r.status === 403) throw erro('bloqueio');
+      if (r.status === 429) throw erro('limite');
       if (r.status === 404 || (primeira && r.status === 500)) throw erro('nao-encontrado');
       if (r.status === 204) return '';
       if (!r.ok) throw erro('rede');
@@ -96,7 +99,7 @@
       for (const base of bases) {
         try { return await pedirEm(base, caminho, primeira); }
         catch (e) {
-          if (e.codigo === 'nao-encontrado') throw e;
+          if (e.codigo === 'nao-encontrado' || e.codigo === 'limite') throw e;
           ultimoErro = e;
         }
       }
