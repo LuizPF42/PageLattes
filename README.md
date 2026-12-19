@@ -143,7 +143,17 @@ O PageLattes é um projeto independente, sem vínculo com o CNPq ou com a Plataf
 python -m http.server 8765
 ```
 
-e abra `http://localhost:8765`.
+e abra `http://localhost:8765`. Com Node 20 ou mais recente, `npm run dev` também serve o projeto em `http://localhost:7100`, sem instalar dependências.
+
+### Testes
+
+```
+npm test
+npm run test:browser
+npm run test:all
+```
+
+O primeiro comando executa os testes de unidade, sem dependências. O segundo executa os testes no navegador; antes dele, rode `npm ci --prefix prints` para instalar o Puppeteer. Os testes procuram Chrome ou Edge instalado; para usar outro executável, indique o caminho na variável de ambiente `CHROME`. O terceiro comando executa as duas suítes.
 
 ### Onde está cada coisa
 
@@ -160,6 +170,7 @@ e abra `http://localhost:8765`.
 | `js/i18n.js` | O idioma da interface. |
 | `js/ingles.js` | As regras do site em inglês: grau da formação, curso das disciplinas ministradas, idiomas, país e nome de instituição. Só vocabulário fechado; não há tradução automática. |
 | `fonts/` | As fontes, com as licenças ao lado. O site final embute só o par escolhido. |
+| `tests/` | Testes de unidade e de navegador, com um currículo pequeno de demonstração. |
 | `prints/` | Os prints deste README e os scripts que geram as imagens: `gerar.js` (os prints) e `gerar-og.py` (o card de compartilhamento). |
 | `og.png`, `og-en.png` | O card 1200×630 genérico dos sites gerados até setembro de 2026. Os sites novos têm card próprio, mas os já publicados ainda apontam para estes arquivos. |
 | `parked/` | O tradutor por IA que foi estacionado, com o motivo (veja abaixo). |

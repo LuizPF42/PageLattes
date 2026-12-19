@@ -3,5 +3,6 @@
 lattes*.html
 Currículo*.html
 node_modules/
+.teste-*/
 .DS_Store
 Thumbs.db

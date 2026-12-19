@@ -2343,9 +2343,17 @@
       case 'todos':
       case 'nenhum': {
         const manter = b.dataset.acao === 'todos';
+        let removeuDestaque = false;
         for (const it of estado.secoes[secao].itens) {
           it.manter = manter;
-          if (!manter) it.destaque = false;
+          if (!manter && it.destaque) {
+            it.destaque = false;
+            removeuDestaque = true;
+          }
+        }
+        if (removeuDestaque) {
+          renumerarDestaques();
+          trocarDestaques();
         }
         salvar();
         trocarSecao(secao);
@@ -2567,11 +2575,14 @@
     if (t.dataset.marcar) {
       const [si, ii] = t.dataset.marcar.split(':').map(Number);
       const it = estado.secoes[si].itens[ii];
+      const removeuDestaque = !t.checked && it.destaque;
       it.manter = t.checked;
-      if (!it.manter && it.destaque) {
+      if (removeuDestaque) {
         it.destaque = false;
         const estrela = t.closest('li').querySelector('.estrela');
         if (estrela) estrela.setAttribute('aria-pressed', 'false');
+        renumerarDestaques();
+        trocarDestaques();
       }
       const li = t.closest('li');
       li.classList.toggle('fora', !it.manter);
