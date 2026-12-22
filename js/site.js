@@ -204,9 +204,69 @@
     'Uma disciplina que você ministra; Outra disciplina': 'A course you teach; Another course',
     'Área do curso (Graduação)': 'Field of the program (Undergraduate)',
     'Título de um artigo publicado número {n}': 'Title of a published article number {n}',
+    // links extras e sugestões conhecidas
+    'GitHub': 'GitHub',
+    'ResearchGate': 'ResearchGate',
+    'SSRN': 'SSRN',
+    'PhilPapers': 'PhilPapers',
+    'Bluesky': 'Bluesky',
+    'Laboratório': 'Lab',
+    'Grupo de pesquisa': 'Research group',
+    'Página institucional': 'Institutional page',
+    'YouTube': 'YouTube',
+    'Site': 'Website',
+    // links de ciência aberta
+    'PDF aberto': 'Open PDF',
+    'Preprint': 'Preprint',
+    'Dados/Código': 'Data/Code',
+    'Slides': 'Slides',
+    'Vídeo': 'Video',
+    // citações, listas recolhíveis e filtro
+    'Citar': 'Cite',
+    'Copiar': 'Copy',
+    'Copiado!': 'Copied!',
+    'Mostrar menos': 'Show less',
+    'Organização': 'Edited volume',
+    'Filtrar produções por título, tema, coautor ou ano…': 'Filter publications by title, topic, coauthor or year…',
+    'Filtrar produções': 'Filter publications',
+    'Nenhuma produção encontrada.': 'No publications found.',
+    // disponibilidade, imprensa e eventos
+    'Contato e divulgação': 'Contact & media',
+    'Orientação': 'Prospective students',
+    'Imprensa e convites': 'Press & speaking',
+    'Mini-bio e foto para eventos e imprensa': 'Short bio and photo for events and press',
+    'Baixar foto em alta': 'Download photo',
+    // níveis curtos (orientações e bancas consolidadas)
+    'Doutorado': 'Doctoral',
+    'Mestrado': "Master's",
+    'Pós-doutorado': 'Postdoctoral',
+    'Iniciação científica': 'Undergraduate research',
+    'TCC': 'Undergraduate thesis',
+    'Especialização': 'Specialization',
+    'Qualificação de doutorado': 'Doctoral qualifying exam',
+    'Qualificação de mestrado': "Master's qualifying exam",
+    'Concurso público': 'Faculty hiring',
+    'Professor titular': 'Full professorship',
+    'Livre-docência': 'Habilitation',
+    'Avaliação de cursos': 'Program evaluation',
+    'Outra natureza': 'Other',
+    'Outras participações': 'Other',
   });
 
   const LINKS = [['email', 'E-mail'], ['lattes', 'Lattes'], ['orcid', 'ORCID'], ['scholar', 'Google Acadêmico'], ['linkedin', 'LinkedIn']];
+
+  const TIPOS_LINK_EXTRA = [
+    ['pdf', 'PDF aberto'],
+    ['preprint', 'Preprint'],
+    ['dados', 'Dados/Código'],
+    ['slides', 'Slides'],
+    ['video', 'Vídeo'],
+  ];
+
+  function rotuloLinkExtra(it) {
+    const t = TIPOS_LINK_EXTRA.find(([id]) => id === it.linkExtraTipo);
+    return t ? _(t[1]) : rotuloLink(it.linkExtra);
+  }
 
   // Rótulo curto do tipo de produção, para o cartão de destaque.
   const TIPOS = [
@@ -309,18 +369,35 @@
     }
     // Na ordem que a pessoa escolheu; sem ordem definida, os mais recentes primeiro.
     destaques.sort((a, b) => ordemDe(a) - ordemDe(b) || (b.periodo || '').localeCompare(a.periodo || ''));
+    const linksFixos = LINKS.filter(([id]) => p.links && p.links[id]).map(([id, rotulo]) => ({
+      rotulo,
+      url: id === 'email' ? 'mailto:' + p.links[id].trim() : urlSegura(p.links[id]),
+    }));
+    const rotulosConhecidos = new Set(['E-mail', 'Lattes', 'ORCID', 'Google Acadêmico', 'LinkedIn', 'GitHub', 'ResearchGate', 'SSRN', 'PhilPapers', 'Bluesky', 'Laboratório', 'Grupo de pesquisa', 'Página institucional', 'YouTube', 'Site']);
+    const linksExtras = (Array.isArray(p.linksExtras) ? p.linksExtras : [])
+      .filter(l => l && String(l.url || '').trim())
+      .map(l => {
+        const customEn = en && String(l.rotuloEn || '').trim();
+        const rot = customEn || String(l.rotulo || '').trim() || 'Site';
+        return {
+          rotulo: rot,
+          url: urlSegura(l.url),
+          livre: !!(customEn || !rotulosConhecidos.has(rot)),
+        };
+      });
     return {
       nome: p.nome,
       subtitulo: (en && (p.subtituloEn || '').trim()) || p.subtitulo || subtituloPadrao(estado, idioma),
       foto: p.foto,
       fotoProporcao: p.fotoProporcaoNatural || 0, // largura/altura da imagem original
       bio: (en && (p.bioEn || '').trim()) || p.bio,
+      orientacao: (en && (p.orientacaoEn || '').trim()) || String(p.orientacao || '').trim(),
+      imprensa: (en && (p.imprensaEn || '').trim()) || String(p.imprensa || '').trim(),
+      bioTerceira: (en && (p.bioTerceiraEn || '').trim()) || String(p.bioTerceira || '').trim(),
+      baixarFoto: !!(p.baixarFoto && p.foto),
       interesses,
       formacao: resumoFormacao(noIdioma),
-      links: LINKS.filter(([id]) => p.links && p.links[id]).map(([id, rotulo]) => ({
-        rotulo,
-        url: id === 'email' ? 'mailto:' + p.links[id].trim() : urlSegura(p.links[id]),
-      })),
+      links: linksFixos.concat(linksExtras),
       destaques,
       secoes,
       url: urlPublicada(estado.publicacao && estado.publicacao.usuario),
@@ -528,7 +605,7 @@
     // Em página única, o CV fica no fim só como botão: o currículo inteiro repetiria a página.
     const conteudo = abas
       ? abas.map(a => `<div class="aba aba-${a.id}">${a.html}</div>`).join('')
-      : (ap.estrutura === 'topo' ? apresentacao(d) : inicio(d)) + d.secoes.map(s => secao(s, ap.referencias === 'completas', d.nome)).join('') +
+      : (ap.estrutura === 'topo' ? apresentacao(d) : inicio(d)) + renderizarSecoes(d.secoes, ap.referencias === 'completas', d.nome, 'pagina') +
         (temCv(d, ap, opcoes) ? htmlCv(d, ap, opcoes, false) : '');
     const classes = ['site', `estrutura-${ap.estrutura}`, `foto-${ap.foto}`, abas ? 'com-abas' : ''].join(' ');
 
@@ -593,7 +670,7 @@ ${foto}
 ${abas ? abas.map(a => `<span class="alvo" id="${a.id}"></span>`).join('') : ''}
 ${partes.map(([id, c]) => `<div class="${c.classes}${ambos ? ` versao versao-${id}` : ''}"${ambos ? ` lang="${I18n.lang(id)}"` : ''}>${c.corpo}
 </div>`).join('\n')}
-${ambos ? SCRIPT_IDIOMAS : ''}
+${opcoes.previa ? '' : scriptSite(ambos)}
 ${opcoes.dadosConstrutor ? `<script type="application/json" id="dados-do-construtor">${JSON.stringify(opcoes.dadosConstrutor).replace(/</g, '\\u003c')}</script>` : ''}
 </body>
 </html>`;
@@ -653,18 +730,48 @@ ${opcoes.dadosConstrutor ? `<script type="application/json" id="dados-do-constru
 #cv:target~.site .pagina{display:block;max-width:none;padding:0}
 }`;
 
-  // Site em dois idiomas: sem JavaScript, fica o português; com ele, começa no idioma do navegador
-  // do visitante e lembra a escolha do botão (no próprio navegador dele, sem enviar nada). É a única
-  // exceção ao site sem JavaScript, e só existe quando a pessoa escolhe os dois idiomas. Ele também
-  // passa à versão em inglês o PDF próprio que só foi uma vez no arquivo (ver htmlCv).
+  // Script progressivo do site publicado (nunca entra na prévia em sandbox sem scripts).
+  // - marca html[data-js="1"] para liberar botões de copiar, atalhos de seção e filtro instantâneo;
+  // - em sites bilíngues, respeita ?lang=en / ?lang=pt antes de localStorage e navegador;
+  // - compartilha o PDF próprio enviado uma única vez entre PT e EN;
+  // - copia citações (ABNT/APA/BibTeX) e mini-bio com feedback "Copiado!".
   const CSS_IDIOMAS = `
 html[data-idioma="en"] .versao-pt{display:none}
 html:not([data-idioma="en"]) .versao-en{display:none}`;
-  const SCRIPT_IDIOMAS = `<script>(function(){var h=document.documentElement,k='pagelattes-idioma',s=null;try{s=localStorage.getItem(k)}catch(e){}
+  function scriptSite(ambos) {
+    const copiado = JSON.stringify(_('Copiado!'));
+    const copiar = JSON.stringify(_('Copiar'));
+    const partes = [
+      `var h=document.documentElement;h.setAttribute('data-js','1');`,
+    ];
+    if (ambos) {
+      partes.push(`var k='pagelattes-idioma',s=null,q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e0){}try{s=localStorage.getItem(k)}catch(e){}
 function ap(x){h.setAttribute('data-idioma',x);h.lang=x==='en'?'en':'pt-BR';var b=document.querySelectorAll('.idioma-site button');for(var i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',String(b[i].getAttribute('data-idioma')===x))}
-ap(s==='en'||s==='pt'?s:(/^pt/i.test(navigator.language||'')?'pt':'en'));
-var c=document.querySelectorAll('a[data-cv-de]');for(var j=0;j<c.length;j++){var o=document.querySelector('.versao-'+c[j].getAttribute('data-cv-de')+' a.cv-baixar[download]');if(o){c[j].href=o.href;c[j].setAttribute('download',o.getAttribute('download'))}}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.idioma-site button');if(!b)return;var x=b.getAttribute('data-idioma');try{localStorage.setItem(k,x)}catch(e2){}ap(x)})})()</script>`;
+ap(q==='en'||q==='pt'?q:(s==='en'||s==='pt'?s:(/^pt/i.test(navigator.language||'')?'pt':'en')));
+var c=document.querySelectorAll('a[data-cv-de]');for(var j=0;j<c.length;j++){var o=document.querySelector('.versao-'+c[j].getAttribute('data-cv-de')+' a.cv-baixar[download]');if(o){c[j].href=o.href;c[j].setAttribute('download',o.getAttribute('download'))}}`);
+    }
+    partes.push(`function norm(t){return String(t||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()}
+document.addEventListener('click',function(e){
+var bi=e.target.closest&&e.target.closest('.idioma-site button');
+if(bi){var x=bi.getAttribute('data-idioma');try{localStorage.setItem('pagelattes-idioma',x)}catch(e2){}if(typeof ap==='function')ap(x);return}
+var bp=e.target.closest&&e.target.closest('[data-pular]');
+if(bp){var al=document.getElementById(bp.getAttribute('data-pular'));if(al){e.preventDefault();al.scrollIntoView({behavior:'smooth',block:'start'})}return}
+var bc=e.target.closest&&e.target.closest('[data-copiar-citacao]');
+if(bc){var bx=bc.closest('.citar-bloco,.bio-terceira-bloco');var tx=bx&&bx.querySelector('.citar-texto,.bio-terceira-texto');if(!tx)return;var txt=tx.textContent||'';
+var ok=function(){bc.textContent=bc.getAttribute('data-copiado')||${copiado};setTimeout(function(){bc.textContent=bc.getAttribute('data-copiar')||${copiar}},1800)};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){});
+else{var r=document.createRange();r.selectNodeContents(tx);var sl=window.getSelection();sl.removeAllRanges();sl.addRange(r);try{document.execCommand('copy');ok()}catch(e3){}sl.removeAllRanges()}}});
+document.addEventListener('input',function(e){
+var inp=e.target.closest&&e.target.closest('[data-filtro-itens]');if(!inp)return;
+var grp=inp.closest('.aba,.principal');if(!grp)return;
+var q=norm(inp.value).trim();var secs=grp.querySelectorAll('section[data-secao-tipo="producao"]');var totalVis=0;
+for(var i=0;i<secs.length;i++){var sec=secs[i],det=sec.querySelector('details.lista-mais'),lis=sec.querySelectorAll('ul.lista > li'),vis=0;
+if(det){if(q){if(!det.hasAttribute('data-estava-aberto'))det.setAttribute('data-estava-aberto',det.open?'1':'0');det.open=true}else if(det.hasAttribute('data-estava-aberto')){det.open=det.getAttribute('data-estava-aberto')==='1';det.removeAttribute('data-estava-aberto')}}
+for(var j=0;j<lis.length;j++){var li=lis[j];var ok=!q||norm(li.textContent).indexOf(q)>=0;li.hidden=!ok;if(ok)vis++}
+sec.hidden=!!q&&vis===0;totalVis+=vis}
+var vazio=grp.querySelector('.filtro-vazio');if(vazio)vazio.hidden=!q||totalVis>0});`);
+    return `<script>(function(){${partes.join('\n')}})()</script>`;
+  }
 
   // A foto (uma vez só, como variável) e, se a pessoa ajustou o zoom, o tamanho da imagem dentro do quadro.
   // Zoom 1 equivale a "cover": a largura da imagem em % do quadro é max(100, proporção da foto / proporção do quadro).
@@ -705,7 +812,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
       <div class="perfil-texto">${seletor}
         <h1>${esc(d.nome)}</h1>
         ${d.subtitulo ? `<p class="subtitulo">${esc(d.subtitulo)}</p>` : ''}
-        ${d.links.length ? `<ul class="links">${d.links.map(l => `<li><a href="${esc(l.url)}">${esc(_(l.rotulo))}</a></li>`).join('')}</ul>` : ''}
+        ${d.links.length ? `<ul class="links">${d.links.map(l => `<li><a href="${esc(l.url)}">${esc(l.livre ? l.rotulo : _(l.rotulo))}</a></li>`).join('')}</ul>` : ''}
       </div>
     </header>`;
   }
@@ -731,7 +838,10 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     if (htmlInicio.trim()) abas.push({ id: 'inicio', nome: _('Início'), html: htmlInicio });
     for (const a of ABAS) {
       const secoes = d.secoes.filter(s => s.aba === a.id);
-      if (secoes.length) abas.push({ id: a.id, nome: _(a.nome), html: secoes.map(s => secao(s, completas, d.nome)).join('') });
+      if (!secoes.length) continue;
+      const notaOrientacao = a.id === 'orientacoes' && d.orientacao
+        ? `<div class="nota-orientacao"><strong>${esc(_('Orientação'))}:</strong> ${textoComLinks(d.orientacao)}</div>` : '';
+      abas.push({ id: a.id, nome: _(a.nome), html: notaOrientacao + renderizarSecoes(secoes, completas, d.nome, a.id) });
     }
     if (temCv(d, ap, opcoes)) abas.push({ id: 'cv', nome: _('CV'), html: htmlCv(d, ap, opcoes, true) });
     return abas.length >= 2 ? abas : null;
@@ -802,11 +912,41 @@ ${cada(id => `.abas a[href="#${id}"]`)}{color:var(--texto);border-color:var(--ac
     return `
   ${d.bio ? `<section class="sobre">${paragrafos(d.bio)}</section>` : ''}
   ${resumoPerfil(d)}
+  ${blocoDisponibilidade(d)}
   ${d.destaques.length ? `
   <section>
     <h2>${esc(_('Destaques'))}</h2>
     <ol class="destaques">${d.destaques.map(destaque).join('')}</ol>
   </section>` : ''}`;
+  }
+
+  function nomeArquivoFoto(nome) {
+    const base = String(nome || 'foto').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '-').toLowerCase() || 'foto';
+    return `${base}-foto.jpg`;
+  }
+
+  function blocoDisponibilidade(d) {
+    if (!d.orientacao && !d.imprensa && !d.bioTerceira && !d.baixarFoto) return '';
+    return `
+  <section class="disponibilidade">
+    <h2>${esc(_('Contato e divulgação'))}</h2>
+    <div class="disponibilidade-grade">
+      ${d.orientacao ? `<div class="disponibilidade-item"><h3>${esc(_('Orientação'))}</h3>${paragrafos(d.orientacao)}</div>` : ''}
+      ${d.imprensa ? `<div class="disponibilidade-item"><h3>${esc(_('Imprensa e convites'))}</h3>${paragrafos(d.imprensa)}</div>` : ''}
+    </div>
+    ${d.bioTerceira || d.baixarFoto ? `
+    <details class="kit-imprensa">
+      <summary><span class="mais-abrir">${esc(_('Mini-bio e foto para eventos e imprensa'))}</span><span class="mais-fechar">${esc(_('Mostrar menos'))}</span></summary>
+      <div class="kit-imprensa-corpo">
+        ${d.bioTerceira ? `
+        <div class="bio-terceira-bloco">
+          <p class="bio-terceira-texto">${esc(d.bioTerceira)}</p>
+          <button type="button" class="citar-copiar" data-copiar-citacao data-copiar="${esc(_('Copiar'))}" data-copiado="${esc(_('Copiado!'))}">${esc(_('Copiar'))}</button>
+        </div>` : ''}
+        ${d.baixarFoto ? `<a class="item-link" href="${esc(d.foto)}" download="${esc(nomeArquivoFoto(d.nome))}">${esc(_('Baixar foto em alta'))}</a>` : ''}
+      </div>
+    </details>` : ''}
+  </section>`;
   }
 
   // Cartão de destaque: tipo e ano, título da obra, onde saiu, a frase da pessoa, coautores e link.
@@ -816,14 +956,18 @@ ${cada(id => `.abas a[href="#${id}"]`)}{color:var(--texto);border-color:var(--ac
     // A categoria vem de tipoDe() (chave traduzível) ou, nos destaques livres, do texto da pessoa.
     const categoria = it.categoria && !it.categoriaLivre ? _(it.categoria) : it.categoria;
     const topo = [categoria, it.periodo].filter(Boolean).join(' · ');
+    const temLinks = it.link || it.linkExtra;
     return `
       <li class="destaque">
         ${topo ? `<p class="destaque-tipo">${esc(topo)}</p>` : ''}
-        ${c.titulo ? `<h3 class="destaque-titulo">${esc(c.titulo)}</h3>` : `<p class="destaque-citacao">${citacao(Object.assign({}, it, { link: '' }))}</p>`}
+        ${c.titulo ? `<h3 class="destaque-titulo">${esc(c.titulo)}</h3>` : `<p class="destaque-citacao">${citacao(Object.assign({}, it, { link: '', linkExtra: '' }))}</p>`}
         ${c.veiculo ? `<p class="destaque-veiculo">${esc(c.veiculo)}</p>` : ''}
         ${c.texto ? `<p class="destaque-texto">${esc(c.texto)}</p>` : ''}
         ${c.coautores ? `<p class="destaque-autores">${_('com {coautores}', { coautores: esc(c.coautores) })}</p>` : ''}
-        ${it.link ? `<a class="destaque-link" href="${esc(urlSegura(it.link))}">${rotuloDestaque(it.link)} ↗</a>` : ''}
+        ${temLinks ? `<div class="destaque-links">
+          ${it.link ? `<a class="destaque-link" href="${esc(urlSegura(it.link))}">${rotuloDestaque(it.link)} ↗</a>` : ''}
+          ${it.linkExtra ? `<a class="destaque-link" href="${esc(urlSegura(it.linkExtra))}">${esc(rotuloLinkExtra(it))} ↗</a>` : ''}
+        </div>` : ''}
       </li>`;
   }
 
@@ -894,31 +1038,216 @@ ${cada(id => `.abas a[href="#${id}"]`)}{color:var(--texto);border-color:var(--ac
     }).join('');
   }
 
-  function secao(s, completas, nome) {
+  // Consolida subcategorias granulares de Orientações e Bancas em blocos únicos com etiqueta de nível,
+  // sem alterar d.secoes (que continua intacto para o CV e para compatibilidade).
+  const GRUPOS_CONSOLIDADOS = [
+    { re: /^Orientacoes:Orientações em andamento:/, id: 'Orientacoes:EmAndamento', titulo: 'Orientações em andamento' },
+    { re: /^Orientacoes:Orientações concluídas:/, id: 'Orientacoes:Concluidas', titulo: 'Orientações concluídas' },
+    { re: /^Bancas:Bancas:/, id: 'Bancas:Conclusao', titulo: 'Bancas' },
+    { re: /^Bancas:Comissões julgadoras:/, id: 'Bancas:Julgadoras', titulo: 'Comissões julgadoras' },
+  ];
+
+  const NIVEIS_CURTOS = [
+    [/tese de doutorado|teses de doutorado/i, 'Doutorado'],
+    [/dissertação de mestrado|^mestrado$/i, 'Mestrado'],
+    [/pós-doutorado/i, 'Pós-doutorado'],
+    [/iniciação científica/i, 'Iniciação científica'],
+    [/trabalho.*conclusão.*graduação|trabalhos.*conclusão.*graduação/i, 'TCC'],
+    [/aperfeiçoamento\/especialização/i, 'Especialização'],
+    [/qualificações de doutorado/i, 'Qualificação de doutorado'],
+    [/qualificações de mestrado/i, 'Qualificação de mestrado'],
+    [/concurso público/i, 'Concurso público'],
+    [/professor titular/i, 'Professor titular'],
+    [/livre docência/i, 'Livre-docência'],
+    [/avaliação de cursos/i, 'Avaliação de cursos'],
+    [/outra natureza/i, 'Outra natureza'],
+    [/outras participações/i, 'Outras participações'],
+  ];
+
+  function nivelCurto(tituloSecao) {
+    const sub = String(tituloSecao || '').split(/:\s*/).slice(1).join(': ').trim();
+    const m = NIVEIS_CURTOS.find(([re]) => re.test(sub));
+    return m ? m[1] : sub;
+  }
+
+  function anoInicio(periodo) {
+    const m = String(periodo || '').match(/\d{4}/g);
+    return m ? Number(m[m.length - 1]) : 0;
+  }
+
+  function consolidarSecoes(secoes) {
+    const out = [];
+    const baldes = new Map();
+    for (const s of secoes) {
+      const g = GRUPOS_CONSOLIDADOS.find(x => x.re.test(s.id || ''));
+      if (!g) { out.push(s); continue; }
+      let b = baldes.get(g.id);
+      if (!b) {
+        b = { id: g.id, titulo: g.titulo, tipo: s.tipo, aba: s.aba, itens: [] };
+        baldes.set(g.id, b);
+        out.push(b);
+      }
+      const nivel = nivelCurto(s.titulo);
+      for (const it of s.itens) b.itens.push(Object.assign({}, it, nivel ? { nivel } : {}));
+    }
+    for (const b of baldes.values()) {
+      b.itens.sort((x, y) => anoInicio(y.periodo) - anoInicio(x.periodo));
+    }
+    return out;
+  }
+
+  function slugSecao(id, prefixo, idx) {
+    const base = String(id || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return `sec-${prefixo}-${base || idx}`;
+  }
+
+  function renderizarSecoes(secoes, completas, nome, prefixo = 's') {
+    const langPrefixo = I18n.idioma() + '-' + prefixo;
+    const lista = consolidarSecoes(secoes);
+    const totalProd = lista.filter(s => s.tipo === 'producao').reduce((n, s) => n + s.itens.length, 0);
+    const atalhos = lista.length >= 3
+      ? `<nav class="atalhos-secao" aria-label="${esc(_('Seções do site'))}">${lista.map((s, i) => {
+        const sid = slugSecao(s.id, langPrefixo, i);
+        return `<a href="#${sid}" data-pular="${sid}">${esc(_(s.titulo))} <span>(${s.itens.length})</span></a>`;
+      }).join('')}</nav>` : '';
+    const filtro = totalProd >= 10
+      ? `<div class="filtro-lista"><input type="search" data-filtro-itens placeholder="${esc(_('Filtrar produções por título, tema, coautor ou ano…'))}" aria-label="${esc(_('Filtrar produções'))}"><p class="filtro-vazio" hidden>${esc(_('Nenhuma produção encontrada.'))}</p></div>` : '';
+    return atalhos + filtro + lista.map((s, i) => secao(s, completas, nome, slugSecao(s.id, langPrefixo, i))).join('');
+  }
+
+  function secao(s, completas, nome, domId = '') {
     const modo = s.tipo !== 'producao' ? 'lista' : completas ? 'completa' : 'simples';
-    const lista = itens => itens.map(it => item(it, modo, nome)).join('');
+    const lista = itens => itens.map(it => item(it, modo, nome, s)).join('');
     const primeiros = s.itens.slice(0, VISIVEIS);
     const resto = s.itens.slice(VISIVEIS);
+    const attrId = domId ? ` id="${esc(domId)}"` : '';
+    const attrTipo = s.tipo ? ` data-secao-tipo="${esc(s.tipo)}"` : '';
     return `
-  <section>
+  <section${attrId}${attrTipo}>
     <h2>${esc(_(s.titulo))}</h2>
     <ul class="lista">${lista(primeiros)}</ul>
-    ${resto.length ? `<details><summary>${esc(_('Ver todos os {n}', { n: s.itens.length }))}</summary><ul class="lista">${lista(resto)}</ul></details>` : ''}
+    ${resto.length ? `<details class="lista-mais"><summary><span class="mais-abrir">${esc(_('Ver todos os {n}', { n: s.itens.length }))}</span><span class="mais-fechar">${esc(_('Mostrar menos'))}</span></summary><ul class="lista">${lista(resto)}</ul></details>` : ''}
   </section>`;
+  }
+
+  // Citações ABNT, APA e BibTeX para produções bibliográficas.
+  const SECAO_BIB = /^ProducoesCientificas:(Artigos|Livros|Capítulos|Textos em jornais|Trabalhos completos|Resumos|Outras produções bibliográficas)/i;
+
+  function citacoesDe(it, sec) {
+    if (!sec || sec.tipo !== 'producao' || !SECAO_BIB.test(sec.id || '') || !it || !it.titulo) return null;
+    const ano = (String(it.periodo || '').match(/\d{4}/) || [''])[0];
+    const url = it.link ? urlSegura(it.link) : '';
+    const doiMatch = url.match(/doi\.org\/(10\.\S+)/i);
+    const doi = doiMatch ? doiMatch[1] : '';
+
+    // ABNT: referência do Lattes (já próxima do padrão), com URL/DOI ao fim se faltar.
+    let abnt = aspas(String(it.titulo).trim());
+    if (url && !abnt.toLowerCase().includes(doi ? doi.toLowerCase() : url.toLowerCase())) {
+      abnt = abnt.replace(/\.?$/, '') + `. Disponível em: ${url}.`;
+    }
+
+    // Autores em APA e BibTeX.
+    const listaAutores = String(it.autores || it.negrito || '')
+      .split(/\s*;\s*/)
+      .map(a => a.replace(/\((?:Orgs?|Eds?|Coords?)\.?\)/gi, '').trim())
+      .filter(a => a && !/^et\.?\s?al\.?$/i.test(a));
+
+    const autorApa = raw => {
+      const [sobrenome, nomes] = raw.split(',').map(x => x.trim());
+      if (!nomes) return capsParaTitulo(sobrenome, true);
+      const iniciaisA = nomes.split(/\s+/).filter(Boolean).map(p => /^[A-ZÀ-Ý]\.?$/.test(p) ? p.replace(/\.?$/, '.') : p[0].toUpperCase() + '.').join(' ');
+      return `${capsParaTitulo(sobrenome, true)}, ${iniciaisA}`;
+    };
+    const autoresApa = listaAutores.map(autorApa);
+    const apaAutores = autoresApa.length > 1
+      ? autoresApa.slice(0, -1).join(', ') + ', & ' + autoresApa[autoresApa.length - 1]
+      : (autoresApa[0] || '');
+    const obra = aspas(capsParaTitulo(String(it.obra || '').trim()));
+    const veiculo = capsParaTitulo(String(it.veiculo || '').trim());
+    const detalheApa = [
+      veiculo,
+      it.volume ? `${it.volume}${it.numero ? `(${it.numero})` : ''}` : '',
+      it.paginas || '',
+    ].filter(Boolean).join(', ');
+    const apa = obra
+      ? [
+        apaAutores,
+        `(${ano || 's.d.'}).`,
+        obra.replace(/\.?$/, '') + '.',
+        detalheApa ? detalheApa.replace(/\.?$/, '') + '.' : '',
+        url,
+      ].filter(Boolean).join(' ')
+      : abnt;
+
+    // BibTeX.
+    const tipo = it.tipoBib || (/^Livros/i.test(sec.titulo || '') ? 'book'
+      : /^Capítulos/i.test(sec.titulo || '') ? 'incollection'
+      : /anais/i.test(sec.titulo || '') ? 'inproceedings'
+      : /^Artigos/i.test(sec.titulo || '') ? 'article' : 'misc');
+    const primSobrenome = (listaAutores[0] || 'ref').split(',')[0].normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'ref';
+    const primPalavra = (obra || it.titulo || 'obra').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).find(w => w.length > 3) || 'obra';
+    const chaveBib = `${primSobrenome}${ano || 'nd'}${primPalavra}`;
+    const campos = [];
+    if (listaAutores.length) campos.push(`  author = {${listaAutores.join(' and ')}}`);
+    campos.push(`  title = {${obra || aspas(it.titulo)}}`);
+    if (tipo === 'article' && veiculo) campos.push(`  journal = {${veiculo}}`);
+    else if (tipo === 'incollection') {
+      if (it.livroTitulo || veiculo) campos.push(`  booktitle = {${capsParaTitulo(it.livroTitulo || veiculo)}}`);
+      if (it.editora) campos.push(`  publisher = {${it.editora}}`);
+    } else if (tipo === 'inproceedings') {
+      if (it.anaisTitulo || veiculo) campos.push(`  booktitle = {${capsParaTitulo(it.anaisTitulo || veiculo)}}`);
+      if (it.editora) campos.push(`  publisher = {${it.editora}}`);
+    } else if (tipo === 'book' && (it.editora || veiculo)) {
+      campos.push(`  publisher = {${it.editora || veiculo}}`);
+    }
+    if (ano) campos.push(`  year = {${ano}}`);
+    if (it.volume) campos.push(`  volume = {${it.volume}}`);
+    if (it.numero) campos.push(`  number = {${it.numero}}`);
+    if (it.paginas) campos.push(`  pages = {${String(it.paginas).replace('-', '--')}}`);
+    if (it.cidade) campos.push(`  address = {${it.cidade}}`);
+    if (it.isbn) campos.push(`  isbn = {${it.isbn}}`);
+    if (it.issn) campos.push(`  issn = {${it.issn}}`);
+    if (doi) campos.push(`  doi = {${doi}}`);
+    else if (url) campos.push(`  url = {${url}}`);
+    const bibtex = `@${tipo}{${chaveBib},\n${campos.join(',\n')}\n}`;
+
+    return { abnt, apa, bibtex };
+  }
+
+  function htmlCitar(it, sec) {
+    const c = citacoesDe(it, sec);
+    if (!c) return '';
+    const rotCopiar = esc(_('Copiar'));
+    const rotCopiado = esc(_('Copiado!'));
+    const bloco = (nome, texto, pre) => `
+      <div class="citar-bloco">
+        <div class="citar-topo"><strong>${nome}</strong><button type="button" class="citar-copiar" data-copiar-citacao data-copiar="${rotCopiar}" data-copiado="${rotCopiado}">${rotCopiar}</button></div>
+        ${pre ? `<pre class="citar-texto">${esc(texto)}</pre>` : `<p class="citar-texto">${esc(texto)}</p>`}
+      </div>`;
+    return `
+      <details class="citar">
+        <summary>${esc(_('Citar'))}</summary>
+        <div class="citar-painel">${bloco('ABNT', c.abnt, false)}${bloco('APA', c.apa, false)}${bloco('BibTeX', c.bibtex, true)}</div>
+      </details>`;
   }
 
   // modo "simples": produção como título e, embaixo, veículo e coautores (texto arrumado, sem a
   // referência crua do Lattes). "completa": a referência ABNT. "lista": formação, atuação etc.
-  function item(it, modo, nome) {
+  function item(it, modo, nome, sec) {
+    const nivel = it.nivel ? `<span class="item-nivel">${esc(_(it.nivel))}</span> ` : '';
+    const linkExtra = it.linkExtra ? ` <a class="item-link item-link-extra" href="${esc(urlSegura(it.linkExtra))}">${esc(rotuloLinkExtra(it))}</a>` : '';
+    const citar = modo === 'lista' ? '' : htmlCitar(it, sec);
     if (modo === 'simples' && it.obra) {
       const c = camposDestaque(it);
-      const detalhe = [c.veiculo, c.coautores && _('com {coautores}', { coautores: c.coautores })].filter(Boolean).join(' · ');
+      const org = !!(it.organizado || /\((?:Orgs?|Eds?|Coords?)\.?\)/i.test(it.titulo || ''));
+      const detalhe = [org ? _('Organização') : '', c.veiculo, c.coautores && _('com {coautores}', { coautores: c.coautores })].filter(Boolean).join(' · ');
       return `
       <li>
         <span class="quando">${esc(it.periodo || '')}</span>
         <div>
-          <p class="item-titulo">${esc(c.titulo)}${it.link ? ` <a class="item-link" href="${esc(urlSegura(it.link))}">${rotuloLink(it.link)}</a>` : ''}</p>
+          <p class="item-titulo">${nivel}${esc(c.titulo)}${it.link ? ` <a class="item-link" href="${esc(urlSegura(it.link))}">${rotuloLink(it.link)}</a>` : ''}${linkExtra}</p>
           ${detalhe ? `<p class="item-detalhe">${esc(detalhe)}</p>` : ''}
+          ${citar}
         </div>
       </li>`;
     }
@@ -927,13 +1256,14 @@ ${cada(id => `.abas a[href="#${id}"]`)}{color:var(--texto);border-color:var(--ac
       <li>
         <span class="quando">${esc(periodoEmAnos(it.periodo))}</span>
         <div>
-          <p class="item-titulo">${citacao(texto)}</p>
+          <p class="item-titulo">${nivel}${citacao(texto)}${linkExtra}</p>
           ${it.detalhe ? `<p class="item-detalhe">${esc(it.integrantes ? _(it.detalhe) : capsParaTitulo(it.detalhe))}</p>` : ''}
           ${textoLongo(it.obs, 'item-obs')}
           ${orientacao(it)}
           ${textoLongo(it.descricao, 'item-descricao')}
           ${integrantes(it.integrantes, nome)}
           ${financiamento(it.financiadores)}
+          ${citar}
         </div>
       </li>`;
   }
@@ -963,7 +1293,7 @@ ${cada(id => `.abas a[href="#${id}"]`)}{color:var(--texto);border-color:var(--ac
     if (corte < 150) corte = texto.lastIndexOf(' ', DESCRICAO_VISIVEL);
     const inicio = texto.slice(0, corte).trim();
     const resto = texto.slice(corte).trim();
-    return `<p class="${classe}">${esc(inicio)}</p><details class="item-mais"><summary>${esc(_('Continuar lendo'))}</summary><p class="${classe}">${esc(resto)}</p></details>`;
+    return `<p class="${classe}">${esc(inicio)}</p><details class="item-mais"><summary><span class="mais-abrir">${esc(_('Continuar lendo'))}</span><span class="mais-fechar">${esc(_('Mostrar menos'))}</span></summary><p class="${classe}">${esc(resto)}</p></details>`;
   }
 
   // "Integrantes: Fulana (coordenadora), Você, Beltrano". O papel "Integrante" fica implícito;
@@ -1102,14 +1432,19 @@ section{margin-top:3.25rem}
 .destaque-citacao{font-size:.95rem}
 .destaque-link{align-self:flex-start;margin-top:auto;padding-top:.35rem;font-size:.88rem;font-weight:600;text-decoration:none}
 .destaque-link:hover{text-decoration:underline}
+.destaque-links{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin-top:auto;padding-top:.35rem}
+.destaque-links .destaque-link{margin-top:0;padding-top:0}
 .lista{margin:0;padding:0;list-style:none}
 .lista li{display:grid;grid-template-columns:7.5rem 1fr;gap:1.25rem;padding:.85rem 0;border-top:1px solid var(--borda)}
+.lista li>div{min-width:0}
 .lista li:first-child{border-top:0}
 details .lista li:first-child{border-top:1px solid var(--borda)}
 .quando{padding-top:.1rem;color:var(--suave);font-size:.88rem;font-variant-numeric:tabular-nums}
-.item-titulo{margin:0}
+.item-titulo{margin:0;overflow-wrap:anywhere}
+.item-nivel{display:inline-block;margin-right:.25rem;padding:0 .45rem;border:1px solid var(--borda);border-radius:999px;background:var(--superficie);color:var(--suave);font-size:.74rem;font-weight:600;line-height:1.55;vertical-align:.08em}
 a.item-link{display:inline-block;margin-left:.15rem;padding:0 .5rem;border:1px solid var(--borda);border-radius:999px;font-size:.78rem;font-weight:600;line-height:1.6;text-decoration:none;vertical-align:.05em}
 a.item-link:hover{border-color:var(--acento)}
+a.item-link-extra{background:var(--acento-fundo);border-color:transparent}
 .item-detalhe{margin:.15rem 0 0;color:var(--suave);font-size:.93rem}
 .item-obs{margin:.25rem 0 0;color:var(--suave);font-size:.9rem;font-style:italic}
 .item-orientacao{margin:.25rem 0 0;color:var(--suave);font-size:.9rem}
@@ -1119,7 +1454,46 @@ a.item-link:hover{border-color:var(--acento)}
 summary{padding:.7rem 0 .2rem;color:var(--acento-texto);font-size:.93rem;font-weight:600;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary::after{content:" ↓"}
-details[open]>summary{display:none}
+details[open]>summary::after{content:" ↑"}
+.mais-fechar{display:none}
+details[open]>summary>.mais-abrir{display:none}
+details[open]>summary>.mais-fechar{display:inline}
+details.lista-mais[open],details.item-mais[open],details.kit-imprensa[open]{display:flex;flex-direction:column}
+details.lista-mais[open]>summary,details.item-mais[open]>summary,details.kit-imprensa[open]>summary{order:2}
+/* painel de citação (ABNT, APA, BibTeX) */
+details.citar{display:inline-block;margin-top:.35rem}
+details.citar>summary{display:inline-block;padding:0 .55rem;border:1px solid var(--borda);border-radius:999px;font-size:.78rem;line-height:1.6}
+details.citar>summary:hover{border-color:var(--acento)}
+details.citar>summary::after{content:""}
+details.citar[open]{display:block;margin-top:.5rem}
+details.citar[open]>summary{margin-bottom:.45rem}
+.citar-painel{display:grid;gap:.65rem;padding:.8rem .95rem;border:1px solid var(--borda);border-radius:8px;background:var(--superficie)}
+.citar-topo{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.25rem;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--suave)}
+.citar-texto{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;line-height:1.45;color:var(--texto)}
+pre.citar-texto{font-family:ui-monospace,Consolas,"Liberation Mono",monospace}
+.citar-copiar{padding:.1rem .5rem;border:1px solid var(--borda);border-radius:999px;background:var(--fundo);color:var(--acento-texto);font:inherit;font-size:.74rem;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer}
+.citar-copiar:hover{border-color:var(--acento)}
+html:not([data-js]) .citar-copiar,html:not([data-js]) .atalhos-secao,html:not([data-js]) .filtro-lista{display:none}
+/* salto rápido e filtro nas abas densas */
+.atalhos-secao{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1.25rem}
+.atalhos-secao a{padding:.22rem .65rem;border:1px solid var(--borda);border-radius:999px;background:var(--superficie);color:var(--texto);font-size:.82rem;text-decoration:none}
+.atalhos-secao a:hover{border-color:var(--acento);color:var(--acento-texto)}
+.atalhos-secao a span{color:var(--suave)}
+.filtro-lista{margin:0 0 1.5rem}
+.filtro-lista input{width:100%;max-width:30rem;padding:.5rem .85rem;border:1px solid var(--borda);border-radius:999px;background:var(--fundo);color:var(--texto);font:inherit;font-size:.92rem}
+.filtro-lista input:focus{outline:2px solid var(--acento);outline-offset:1px}
+.filtro-vazio{margin:.75rem 0 0;color:var(--suave);font-size:.92rem}
+/* contato, disponibilidade e kit de imprensa */
+.disponibilidade{max-width:46em}
+.disponibilidade-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem 2.5rem}
+.disponibilidade-item h3{margin:0 0 .25rem;font-size:1rem;font-weight:600}
+.disponibilidade-item p{margin:0 0 .6rem;font-size:.95rem}
+.kit-imprensa{margin-top:.5rem;padding:.65rem .95rem;border:1px solid var(--borda);border-radius:8px;background:var(--superficie)}
+.kit-imprensa>summary{padding:.1rem 0}
+.kit-imprensa-corpo{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;margin-top:.5rem}
+.bio-terceira-bloco{display:flex;flex-direction:column;align-items:flex-start;gap:.4rem;width:100%}
+.bio-terceira-texto{margin:0;font-size:.92rem;color:var(--texto)}
+.nota-orientacao{max-width:46em;margin:0 0 1.75rem;padding:.75rem 1rem;border-left:3px solid var(--acento);border-radius:4px 8px 8px 4px;background:var(--acento-fundo);font-size:.93rem}
 .alvo{position:absolute;top:0;left:0;width:1px;height:1px}
 /* abas: barra horizontal que gruda no topo ao rolar */
 .abas{position:sticky;top:0;z-index:2;display:flex;gap:1.6rem;margin:0 0 2.25rem;padding-top:.4rem;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--borda);background:var(--fundo)}
@@ -1186,5 +1560,5 @@ details[open]>summary{display:none}
   .sobre p,.destaque-texto{text-align:start}
 }`;
 
-  return { dados, exemplo, html, cssFoto, subtituloPadrao, interessesPadrao, textoComLinks, textoPuro, camposDestaque, tipoDe, itemNoIdioma, aspas, capsParaTitulo, urlSegura };
+  return { dados, exemplo, html, cssFoto, subtituloPadrao, interessesPadrao, textoComLinks, textoPuro, camposDestaque, tipoDe, itemNoIdioma, aspas, capsParaTitulo, urlSegura, citacoesDe, consolidarSecoes, TIPOS_LINK_EXTRA };
 });

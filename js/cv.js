@@ -92,7 +92,7 @@
     const email = links.filter(l => l.rotulo === 'E-mail');
     const contatos = email.map(l => contato(_(l.rotulo), l.url))
       .concat(d.url ? [contato(_('Site'), d.url)] : [])
-      .concat(links.filter(l => l.rotulo !== 'E-mail').map(l => contato(_(l.rotulo), l.url)));
+      .concat(links.filter(l => l.rotulo !== 'E-mail').map(l => contato(l.livre ? l.rotulo : _(l.rotulo), l.url)));
 
     const blocos = [];
     const bio = String(d.bio || '').split(/\n+/).map(t => t.trim()).filter(Boolean);
@@ -147,11 +147,13 @@
     const quando = String(it.periodo || '').replace(/\s*-\s*/g, ' – ').trim();
     const paragrafos = [];
     const link = it.link ? S.urlSegura(it.link) : '';
+    const linkExtra = it.linkExtra ? S.urlSegura(it.linkExtra) : '';
     const id = s.id || '';
     if (s.tipo === 'producao' && !it.detalhe) {
       const ref = S.aspas(it.titulo || '');
       const trechos = comNegrito(ref, it.negrito);
       if (link) trechos.push({ t: ' ' }, { t: link, url: link });
+      if (linkExtra && linkExtra !== link) trechos.push({ t: ' ' }, { t: linkExtra, url: linkExtra });
       paragrafos.push({ trechos });
       return { quando, paragrafos };
     }
@@ -180,6 +182,7 @@
       if (nomes.length) extras.push({ trechos: [{ t: `${_('Financiamento')}: ${nomes.join(', ')}` }] });
     }
     if (link) extras.push({ trechos: [{ t: link, url: link }] });
+    if (linkExtra && linkExtra !== link) extras.push({ trechos: [{ t: linkExtra, url: linkExtra }] });
     // Item de uma linha só (prêmio, área) fica sem negrito, como numa lista simples.
     const sozinho = !detalhe && !extras.length;
     paragrafos.push({ trechos: comNegrito(titulo, it.negrito, !sozinho) });

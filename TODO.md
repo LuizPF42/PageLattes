@@ -35,9 +35,8 @@
 - [ ] Produções: quando o registro do Lattes trouxer DOI, transformar a
       referência num link direto para a publicação ("onde aparece"), em vez
       de só texto.
-- [ ] Produções: botão "copiar citação", gerando a referência em ABNT (e
-      possivelmente outros formatos) a partir dos dados já extraídos do
-      Lattes.
+- [x] Produções: botão "copiar citação", gerando a referência em ABNT, APA e
+      BibTeX a partir dos dados já extraídos do Lattes.
 - [ ] Produções: agrupar por ano, em ordem decrescente. Não é uma melhoria de
       SEO, mas resolve um problema real de navegação em currículos com
       muitas produções.
@@ -61,8 +60,9 @@ Nenhuma metatag faz o Google **achar** um site novo. O que faz é:
 - ter links apontando para ele — o campo de página do próprio Lattes, o
   ORCID, o LinkedIn, o perfil do GitHub, a página do departamento.
 
-Vale dizer isso a quem usa, talvez na etapa Publicar, depois que o site
-estiver no ar.
+- [x] Orientar na etapa Publicar onde divulgar o endereço (Lattes, ORCID,
+      Google Acadêmico, assinatura de e-mail, Search Console), oferecer link
+      `?lang=en` e QR Code para slides e pôsteres.
 
 ## Sabido e não resolvido
 

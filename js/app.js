@@ -338,6 +338,100 @@
     'Editar link': 'Edit link',
     'Remover link': 'Remove link',
     'Adicionar link': 'Add link',
+    // etapa 0: carregar site publicado direto pela URL
+    'Carregar pelo endereço do site': 'Load from the site address',
+    'Usuário do GitHub ou endereço do site': 'GitHub username or site address',
+    'Carregar site': 'Load site',
+    'Buscando site…': 'Loading site…',
+    'Ou traga o arquivo <code>index.html</code> manualmente:': 'Or upload the <code>index.html</code> file manually:',
+    'Informe um usuário do GitHub ou um endereço válido (por exemplo, <code>seu-usuario</code> ou <code>https://seu-usuario.github.io</code>).':
+      'Enter a GitHub username or a valid address (for example, <code>your-username</code> or <code>https://your-username.github.io</code>).',
+    'Não encontrei nenhum site publicado em {url}. Confira o usuário do GitHub ou envie o arquivo index.html abaixo.':
+      'I could not find a published site at {url}. Check the GitHub username or upload the index.html file below.',
+    'Não consegui ler o site em {url}. Talvez ele bloqueie acesso de outro endereço; baixe o index.html no GitHub e envie abaixo.':
+      'Could not read the site at {url}. It may block requests from another address; download index.html on GitHub and upload it below.',
+    // importação direta de .zip do Lattes
+    'Já fez seu site aqui e quer continuar editando em outro computador? Traga o <code>index.html</code> do seu site. Também serve o currículo baixado na Plataforma Lattes (o <code>.zip</code> direto ou o <code>.xml</code>).':
+      'Already made your site here and want to keep editing on another computer? Bring the <code>index.html</code> of your site. The CV downloaded from the Lattes Platform also works (either the <code>.zip</code> directly or the <code>.xml</code>).',
+    // links extras e ciência aberta
+    'Outros links (opcional)': 'Other links (optional)',
+    'Rótulo': 'Label',
+    'Rótulo em inglês': 'Label in English',
+    'Ex.: GitHub, ResearchGate, Laboratório': 'E.g.: GitHub, ResearchGate, Lab',
+    'Endereço': 'Address',
+    '+ Adicionar outro link': '+ Add another link',
+    'Remover este link': 'Remove this link',
+    'Segundo link (acesso aberto, dados…)': 'Second link (open access, data…)',
+    'Tipo do segundo link': 'Second link type',
+    'PDF aberto': 'Open PDF',
+    'Preprint': 'Preprint',
+    'Dados/Código': 'Data/Code',
+    'Slides': 'Slides',
+    'Vídeo': 'Video',
+    'GitHub': 'GitHub',
+    'ResearchGate': 'ResearchGate',
+    'SSRN': 'SSRN',
+    'PhilPapers': 'PhilPapers',
+    'Bluesky': 'Bluesky',
+    'Laboratório': 'Lab',
+    'Página institucional': 'Institutional page',
+    'YouTube': 'YouTube',
+    // apoio editorial (3ª pessoa)
+    'Seu texto parece estar em 3ª pessoa (no estilo do Lattes)': 'Your text reads like third person (Lattes style)',
+    'Em sites pessoais, falar em 1ª pessoa costuma aproximar quem lê. Você pode manter o texto original guardado na mini-bio para eventos e palestras.':
+      'On personal websites, first person usually feels warmer. You can save the original text in the short bio for events and talks.',
+    'Exemplos de abertura em 1ª pessoa:': 'First-person opening examples:',
+    '“Sou professor(a) de [Área] na [Instituição], onde pesquiso [temas].”': '“I am a professor of [Field] at [Institution], where I research [topics].”',
+    '“Sou doutorando(a) em [Área] na [Instituição]. Minha pesquisa investiga [tema].”': '“I am a PhD candidate in [Field] at [Institution]. My research investigates [topic].”',
+    '“Sou pesquisador(a) de pós-doutorado em [Instituição], com foco em [temas].”': '“I am a postdoctoral researcher at [Institution], focusing on [topics].”',
+    'Guardar este texto na mini-bio para eventos': 'Save this text in the events bio',
+    'Texto guardado na mini-bio para eventos.': 'Text saved to the events bio.',
+    // disponibilidade, imprensa e eventos
+    'Orientação, imprensa e eventos (opcional)': 'Advising, press and events (optional)',
+    'Ajuda estudantes, organizadores de eventos e jornalistas a saber como te abordar.':
+      'Helps prospective students, event organizers and journalists know how to reach you.',
+    'Para potenciais orientandos': 'For prospective students',
+    'Ex.: Estou aceitando orientandos de mestrado e iniciação científica em temas ligados a… Envie um e-mail com…':
+      'E.g.: I am accepting master’s and undergraduate research students working on… Send an email with…',
+    'Temas para imprensa, palestras e convites': 'Topics for press, talks and invitations',
+    'Ex.: Disponível para comentar regulação digital e políticas públicas.':
+      'E.g.: Available to comment on digital regulation and public policy.',
+    'Mini-bio em 3ª pessoa (para eventos e palestras)': 'Third-person short bio (for events and talks)',
+    'Pronta para copiar em programações, mesas e releases.': 'Ready to copy into programs, panels and press releases.',
+    'Usar resumo original do Lattes': 'Use original Lattes summary',
+    'Oferecer minha foto para baixar (imprensa e eventos)': 'Offer my photo for download (press and events)',
+    // curadoria em lote e busca no conteúdo
+    'Buscar nas seções do currículo': 'Search CV sections',
+    'Filtrar por título, tema, coautor ou ano…': 'Filter by title, topic, coauthor or year…',
+    'Últimos 5 anos': 'Last 5 years',
+    'Últimos 10 anos': 'Last 10 years',
+    'Limpar busca': 'Clear search',
+    'Nenhum item encontrado para “{q}”.': 'No items found for “{q}”.',
+    '{n} itens marcados nesta seção.': '{n} items selected in this section.',
+    // divulgação pós-publicação e QR Code
+    'Verificar se já entrou no ar': 'Check if it is live',
+    'Verificando…': 'Checking…',
+    'Seu site já está respondendo em {url}!': 'Your site is live at {url}!',
+    'Ainda não respondeu (talvez o GitHub ainda esteja publicando; aguarde um minuto e tente de novo).':
+      'Not responding yet (GitHub may still be publishing; wait a minute and try again).',
+    'Preencha seu nome de usuário do GitHub primeiro.': 'Enter your GitHub username first.',
+    'Divulgue seu novo site': 'Share your new site',
+    'Um site novo só aparece no Google quando outros perfis apontam para ele. Aproveite estes atalhos:':
+      'A new site only shows up on Google when other profiles link to it. Use these shortcuts:',
+    'Página principal': 'Home page',
+    'Direto no currículo (CV)': 'Direct to CV',
+    'Versão em inglês': 'English version',
+    'Onde colocar o endereço agora': 'Where to add the link now',
+    'No campo <em>Homepage</em> do seu Currículo Lattes': 'In the <em>Homepage</em> field of your Lattes CV',
+    'No perfil do ORCID, em <em>Websites &amp; Social Links</em>': 'In your ORCID profile, under <em>Websites &amp; Social Links</em>',
+    'No perfil do Google Acadêmico (<em>Homepage</em>)': 'In your Google Scholar profile (<em>Homepage</em>)',
+    'Na assinatura do e-mail institucional e na página do seu departamento': 'In your institutional email signature and department page',
+    'No {link}, para pedir a primeira indexação': 'In {link}, to request initial indexing',
+    'QR Code para slides e pôsteres': 'QR Code for slides and posters',
+    'Destino do QR Code': 'QR Code target',
+    'Baixar QR Code (SVG)': 'Download QR Code (SVG)',
+    'Baixar QR Code (PNG)': 'Download QR Code (PNG)',
+    'Não foi possível gerar o QR Code para este endereço.': 'Could not generate a QR Code for this address.',
   });
 
   const _ = I18n._;
@@ -372,6 +466,8 @@
   const LARGURA_MAX = 1920;
   const BASE_FONTES = new URL('fonts/', location.href).href;
 
+  const MAX_LINKS_EXTRAS = 5;
+  const SUGESTOES_LINKS = ['GitHub', 'ResearchGate', 'SSRN', 'PhilPapers', 'Bluesky', 'Laboratório', 'Grupo de pesquisa', 'Página institucional', 'YouTube'];
   const LINKS = [
     { id: 'email', nome: 'E-mail', tipo: 'email', exemplo: 'voce@exemplo.com' },
     { id: 'lattes', nome: 'Currículo Lattes', tipo: 'url', exemplo: 'http://lattes.cnpq.br/…' },
@@ -394,7 +490,7 @@
   // A prévia começa como o navegador de quem constrói mostraria o site: com o modo escuro ligado no
   // navegador (o Chrome tem o seu, à parte do sistema), o site publicado abre escuro no modo automático.
   const escuroNoNavegador = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const ui = { erro: '', editando: null, expandidas: new Set(), textoCompleto: new Set(), largura: 1280, temaPrevia: escuroNoNavegador ? 'escuro' : 'claro', idiomaPrevia: 'pt', bioAtivo: 'bio', buscando: false, idLattes: '', erroArquivo: false };
+  const ui = { erro: '', editando: null, expandidas: new Set(), textoCompleto: new Set(), largura: 1280, temaPrevia: escuroNoNavegador ? 'escuro' : 'claro', idiomaPrevia: 'pt', bioAtivo: 'bio', buscando: false, idLattes: '', erroArquivo: false, buscaConteudo: '', buscandoSite: false, urlSite: '', erroSite: '', qrAlvo: 'inicio' };
   let estado = carregar() || novoEstado();
 
   // ---------- estado ----------
@@ -406,7 +502,12 @@
       fonte: null,
       semLattes: false,
       // Os campos *En são a versão em inglês escrita pela pessoa, usados quando o site sai em inglês.
-      perfil: { nome: '', subtitulo: '', subtituloEn: '', bio: '', bioEn: '', bioOriginal: '', foto: '', fotoProporcaoNatural: 0, links: {}, interesses: [], interessesEn: [], interessesEditados: false },
+      perfil: {
+        nome: '', subtitulo: '', subtituloEn: '', bio: '', bioEn: '', bioOriginal: '', bioEnOriginal: '',
+        foto: '', fotoProporcaoNatural: 0, links: {}, linksExtras: [],
+        interesses: [], interessesEn: [], interessesEditados: false,
+        orientacao: '', orientacaoEn: '', imprensa: '', imprensaEn: '', bioTerceira: '', bioTerceiraEn: '', baixarFoto: false,
+      },
       secoes: [],
       avisos: [],
       publicacao: { usuario: '' },
@@ -427,7 +528,7 @@
   // Campos do lápis que a pessoa pode editar. Na primeira edição, a versão do Lattes fica guardada em
   // `<campo>Original`: assim dá para saber o que foi editado aqui (e mantê-lo ao reimportar) e o que
   // mudou no currículo (e deixar entrar), e para voltar ao texto do Lattes.
-  const EDITAVEIS = ['titulo', 'detalhe', 'descricao', 'obs', 'link'];
+  const EDITAVEIS = ['titulo', 'detalhe', 'descricao', 'obs', 'link', 'linkExtra', 'linkExtraTipo'];
 
   function editado(it, campo) {
     return it[campo + 'Original'] != null && (it[campo] || '') !== (it[campo + 'Original'] || '');
@@ -599,6 +700,8 @@
     const links = Object.assign({}, p.links);
     for (const [k, v] of Object.entries(dados.perfil.links)) if (v && !links[k]) links[k] = v;
     const bioEditada = p.bio && p.bio !== p.bioOriginal;
+    const bioEnLattes = dados.perfil.bioEn || '';
+    const bioEnEditada = p.bioEn && p.bioEn !== (p.bioEnOriginal || '');
     return Object.assign({}, estado, {
       // Na primeira busca, segue para a Aparência, com a prévia já mostrando o currículo. Ao atualizar
       // do Lattes, a aparência já foi escolhida: vai direto ao conteúdo.
@@ -608,6 +711,8 @@
         nome: p.nome || dados.perfil.nome,
         bio: bioEditada ? p.bio : dados.perfil.bio,
         bioOriginal: dados.perfil.bio,
+        bioEn: bioEnEditada ? p.bioEn : (bioEnLattes || p.bioEn || ''),
+        bioEnOriginal: bioEnLattes,
         links,
         // Interesses: as áreas de atuação do Lattes, a menos que a pessoa já tenha mexido na lista.
         interesses: p.interessesEditados ? p.interesses : Site.interessesPadrao(secoes),
@@ -1365,10 +1470,14 @@
             <h2>${_('Pronto!')}</h2>
             <p>${_('Em um ou dois minutos o site aparece em {link}. Até lá, o endereço pode mostrar “404”: é o GitHub terminando de publicar.',
               { link: link('https://{u}.github.io', trecho('https://{u}.github.io'), 'link-site') })}</p>
+            <p><button type="button" class="link" data-acao="verificar-ar">${_('Verificar se já entrou no ar')}</button>
+              <span id="estado-ar" class="dica" role="status"></span></p>
           </li>
         </ol>
       </section>
       ${atualizando ? '</details>' : ''}
+
+      ${secaoDivulgacao()}
 
       <section class="cartao">
         <h2>${_('Para atualizar depois')}</h2>
@@ -1402,11 +1511,87 @@
               <span id="estado-cv" class="dica" role="status"></span></p>`;
   }
 
+  function destinosDivulgacao() {
+    const ap = estado.aparencia;
+    const itens = [{ id: 'inicio', rotulo: _('Página principal'), modelo: 'https://{u}.github.io' }];
+    if (ap.cv !== 'nao' && ap.layout === 'abas') {
+      itens.push({ id: 'cv', rotulo: _('Direto no currículo (CV)'), modelo: 'https://{u}.github.io/#cv' });
+    }
+    if (ap.idioma === 'ambos') {
+      itens.push({ id: 'en', rotulo: _('Versão em inglês'), modelo: 'https://{u}.github.io/?lang=en' });
+    }
+    return itens;
+  }
+
+  function urlQrAtual() {
+    const destinos = destinosDivulgacao();
+    const alvo = destinos.find(d => d.id === ui.qrAlvo) || destinos[0];
+    return comUsuario(alvo.modelo);
+  }
+
+  function svgQrAtual() {
+    if (typeof QrCode === 'undefined') return '';
+    try {
+      return QrCode.svg(urlQrAtual(), { margem: 2, tamanho: 148, cor: '#1f2328', fundo: '#ffffff' });
+    } catch (e) {
+      return `<p class="dica">${_('Não foi possível gerar o QR Code para este endereço.')}</p>`;
+    }
+  }
+
+  function secaoDivulgacao() {
+    const destinos = destinosDivulgacao();
+    if (!destinos.some(d => d.id === ui.qrAlvo)) ui.qrAlvo = 'inicio';
+    return `
+      <section class="cartao divulgacao-pos">
+        <h2>${_('Divulgue seu novo site')}</h2>
+        <p class="dica">${_('Um site novo só aparece no Google quando outros perfis apontam para ele. Aproveite estes atalhos:')}</p>
+        <ul class="enderecos-prontos">
+          ${destinos.map(d => `
+          <li>
+            <span>${esc(d.rotulo)}</span>
+            <code data-texto="${d.modelo}">${esc(comUsuario(d.modelo))}</code>
+            <button type="button" class="link" data-acao="copiar" data-copiar="${d.modelo}">${_('Copiar')}</button>
+          </li>`).join('')}
+        </ul>
+        <div class="divulgacao-grade">
+          <div>
+            <h3>${_('Onde colocar o endereço agora')}</h3>
+            <ul class="checklist-divulgacao">
+              <li>${_('No campo <em>Homepage</em> do seu Currículo Lattes')}</li>
+              <li>${_('No perfil do ORCID, em <em>Websites &amp; Social Links</em>')}</li>
+              <li>${_('No perfil do Google Acadêmico (<em>Homepage</em>)')}</li>
+              <li>${_('Na assinatura do e-mail institucional e na página do seu departamento')}</li>
+              <li>${_('No {link}, para pedir a primeira indexação', { link: '<a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a>' })}</li>
+            </ul>
+          </div>
+          <div class="qr-caixa">
+            <h3>${_('QR Code para slides e pôsteres')}</h3>
+            <div class="qr-preview" id="qr-preview">${svgQrAtual()}</div>
+            <label class="qr-destino">${_('Destino do QR Code')}
+              <select data-qr-alvo>
+                ${destinos.map(d => `<option value="${d.id}"${ui.qrAlvo === d.id ? ' selected' : ''}>${esc(d.rotulo)}</option>`).join('')}
+              </select>
+            </label>
+            <div class="qr-acoes">
+              <button type="button" class="link" data-acao="baixar-qr-svg">${_('Baixar QR Code (SVG)')}</button>
+              <button type="button" class="link" data-acao="baixar-qr-png">${_('Baixar QR Code (PNG)')}</button>
+            </div>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function atualizarQr() {
+    const el = document.getElementById('qr-preview');
+    if (el) el.innerHTML = svgQrAtual();
+  }
+
   function atualizarUsuario() {
     app.querySelectorAll('[data-href]').forEach(a => { a.href = comUsuario(a.dataset.href); });
     app.querySelectorAll('[data-texto]').forEach(s => { s.textContent = comUsuario(s.dataset.texto); });
     const aviso = document.getElementById('aviso-usuario');
     if (aviso) aviso.hidden = !estado.publicacao.usuario || !!usuarioAtual();
+    atualizarQr();
   }
 
   // O que vai dentro do index.html para reabrir o site no construtor depois (em outro computador,
@@ -1434,7 +1619,12 @@
       fonte: estado.fonte,
       perfil: {
         nome: p.nome, subtitulo: p.subtitulo, subtituloEn: p.subtituloEn, bio: p.bio, bioEn: p.bioEn, links: p.links,
+        linksExtras: Array.isArray(p.linksExtras) ? p.linksExtras.filter(l => l && (l.url || l.rotulo)) : [],
         interesses: p.interesses, interessesEn: p.interessesEn, interessesEditados: p.interessesEditados,
+        orientacao: p.orientacao || '', orientacaoEn: p.orientacaoEn || '',
+        imprensa: p.imprensa || '', imprensaEn: p.imprensaEn || '',
+        bioTerceira: p.bioTerceira || '', bioTerceiraEn: p.bioTerceiraEn || '',
+        baixarFoto: !!p.baixarFoto,
       },
       publicacao: { usuario: usuarioAtual() },
       cvProprio: estado.aparencia.cv === 'proprio' ? estado.cvProprio : {},
@@ -1692,9 +1882,21 @@
         bio: String(p.bio || ''),
         bioEn: String(p.bioEn || ''),
         links: Object.assign({}, p.links),
+        linksExtras: Array.isArray(p.linksExtras) ? p.linksExtras.map(l => ({
+          rotulo: String((l && l.rotulo) || ''),
+          rotuloEn: String((l && l.rotuloEn) || ''),
+          url: String((l && l.url) || ''),
+        })) : [],
         interesses: lista(p.interesses),
         interessesEn: lista(p.interessesEn),
         interessesEditados: !!p.interessesEditados,
+        orientacao: String(p.orientacao || ''),
+        orientacaoEn: String(p.orientacaoEn || ''),
+        imprensa: String(p.imprensa || ''),
+        imprensaEn: String(p.imprensaEn || ''),
+        bioTerceira: String(p.bioTerceira || ''),
+        bioTerceiraEn: String(p.bioTerceiraEn || ''),
+        baixarFoto: !!p.baixarFoto,
         foto: /^data:image\/(png|jpe?g|webp|gif);base64,/.test(src) ? src : '',
       }),
       secoes: (completarProducoes(dados.secoes), dados.secoes),
@@ -1728,12 +1930,23 @@
     }
   }
 
-  // Etapa 0: quem já publicou um site feito aqui traz o index.html e continua de onde parou.
+  // Etapa 0: quem já publicou um site feito aqui carrega direto pela URL ou traz o index.html.
   function telaAtualizar() {
     return `
       <section class="cartao">
         <h1>${_('Já tem um site feito aqui? Atualize-o')}</h1>
         <p class="sub">${_('Traga o <code>index.html</code> que está publicado no seu GitHub. O construtor recupera as suas escolhas, os textos e a foto, e você continua de onde parou.')}</p>
+        <form class="buscar-lattes" id="buscar-site-publicado">
+          <label class="campo" for="url-site-publicado">${_('Carregar pelo endereço do site')} <small>(${_('Usuário do GitHub ou endereço do site')})</small></label>
+          <div class="linha-busca">
+            <input type="text" id="url-site-publicado" name="site" inputmode="url" autocomplete="off" spellcheck="false"
+              placeholder="seu-usuario ou https://seu-usuario.github.io" value="${esc(ui.urlSite || estado.publicacao.usuario || '')}"${ui.buscandoSite ? ' disabled' : ''}>
+            <button type="submit" class="botao"${ui.buscandoSite ? ' disabled' : ''}>${ui.buscandoSite ? _('Buscando site…') : _('Carregar site')}</button>
+          </div>
+        </form>
+        <p class="erro" role="alert"${ui.erroSite ? '' : ' hidden'}>${esc(ui.erroSite)}</p>
+        <hr class="divisoria-leve">
+        <p class="dica">${_('Ou traga o arquivo <code>index.html</code> manualmente:')}</p>
         <ol class="passos">
           <li>${_('No GitHub, abra o repositório <code>seu-usuario.github.io</code>, clique em <code>index.html</code> e depois no botão de baixar (<em>Download raw file</em>).')}</li>
           <li>${_('Traga o arquivo para cá.')}</li>
@@ -1770,9 +1983,9 @@
         <p class="privacidade">${_('O construtor lê só a parte pública do currículo. A busca pode ser encaminhada por um proxy; seus textos e sua foto continuam no navegador.')}</p>
         <details class="outras-formas"${ui.erro && ui.erroArquivo ? ' open' : ''}>
           <summary>${_('Tenho um arquivo')}</summary>
-          <p>${_('Já fez seu site aqui e quer continuar editando em outro computador? Traga o <code>index.html</code> do seu site. Também serve o currículo em XML, baixado na Plataforma Lattes (descompacte o arquivo <code>.zip</code> antes).')}</p>
+          <p>${_('Já fez seu site aqui e quer continuar editando em outro computador? Traga o <code>index.html</code> do seu site. Também serve o currículo baixado na Plataforma Lattes (o <code>.zip</code> direto ou o <code>.xml</code>).')}</p>
           <label class="soltar" id="soltar">
-            <input type="file" accept=".html,.htm,.xml,text/html,text/xml,application/xml" class="invisivel" data-arquivo="lattes">
+            <input type="file" accept=".html,.htm,.xml,.zip,text/html,text/xml,application/xml,application/zip" class="invisivel" data-arquivo="lattes">
             <strong>${_('Arraste o arquivo aqui')}</strong>
             <span>${_('ou clique para escolher')}</span>
           </label>
@@ -1827,6 +2040,17 @@
             <button type="button" class="link" data-acao="restaurar-bio" id="restaurar-bio"${podeRestaurarBio() ? '' : ' hidden'}>${_('Voltar ao texto do Lattes')}</button>
           </span>
         </div>
+        <details class="ajuda-editorial" id="dica-terceira-pessoa"${pareceTerceiraPessoa(p.bio) ? '' : ' hidden'}>
+          <summary>${_('Seu texto parece estar em 3ª pessoa (no estilo do Lattes)')}</summary>
+          <p class="dica">${_('Em sites pessoais, falar em 1ª pessoa costuma aproximar quem lê. Você pode manter o texto original guardado na mini-bio para eventos e palestras.')}</p>
+          <p class="dica"><strong>${_('Exemplos de abertura em 1ª pessoa:')}</strong></p>
+          <ul class="exemplos-bio">
+            <li>${_('“Sou professor(a) de [Área] na [Instituição], onde pesquiso [temas].”')}</li>
+            <li>${_('“Sou doutorando(a) em [Área] na [Instituição]. Minha pesquisa investiga [tema].”')}</li>
+            <li>${_('“Sou pesquisador(a) de pós-doutorado em [Instituição], com foco em [temas].”')}</li>
+          </ul>
+          <p><button type="button" class="link" data-acao="copiar-bio-terceira">${_('Guardar este texto na mini-bio para eventos')}</button></p>
+        </details>
         ${ingles ? `
         <h3 id="rotulo-bio-en" class="rotulo-en">${_('Em inglês')}</h3>
         <p class="dica">${_('A versão em inglês da apresentação. Se ficar vazia, o site mostra o texto em português.')}</p>
@@ -1834,6 +2058,9 @@
           aria-labelledby="rotulo-bio-en" spellcheck="true" lang="en">${htmlEditorBio(p.bioEn)}</div>
         <div class="rodape-campo">
           <span id="contador-en">${_('{n} caracteres', { n: Site.textoPuro(p.bioEn || '').length })}</span>
+          <span class="barra-acoes">
+            <button type="button" class="link" data-acao="restaurar-bio-en" id="restaurar-bio-en"${podeRestaurarBioEn() ? '' : ' hidden'}>${_('Voltar ao texto do Lattes')}</button>
+          </span>
         </div>` : ''}
       </section>
 
@@ -1848,18 +2075,23 @@
             placeholder="${esc(_('Ex.: Law and Development, Regulation, Empirical methods'))}"></label>` : ''}
       </section>
 
-      <section class="cartao">
+      <section class="cartao" id="cartao-links">
         <h2>${_('Links')}</h2>
         <div class="grade-links">
           ${LINKS.map(l => `<label>${_(l.nome)}
             <input type="${l.tipo}" data-link="${l.id}" value="${esc(p.links[l.id] || '')}" placeholder="${esc(l.tipo === 'email' ? _(l.exemplo) : l.exemplo)}"></label>`).join('')}
         </div>
+        ${blocoLinksExtras(p, ingles)}
       </section>
+      <datalist id="sugestoes-links">${SUGESTOES_LINKS.map(t => `<option value="${esc(_(t))}">`).join('')}</datalist>
+
+      ${blocoDisponibilidadeEditor(p, ingles)}
 
       ${telaDestaques()}
       <datalist id="tipos-livres">${TIPOS_LIVRES.map(t => `<option value="${esc(_(t))}">`).join('')}</datalist>
 
-      ${estado.secoes.map((s, si) => (s.tipo === 'livre' ? '' : (si === primeiraProducao ? telaDicaDestaques() : '') + telaSecao(s, si))).join('')}
+      ${telaBarraCuradoria()}
+      <div id="lista-secoes">${renderListaSecoes(primeiraProducao)}</div>
 
       <div class="barra">
         <span>
@@ -1935,6 +2167,12 @@
         <label class="campo-largo">${_('Título')} <input data-destaque-campo="dTitulo" value="${esc(c.titulo)}" placeholder="${esc(livre ? _('Nome do software, do projeto…') : _('Título da obra'))}"></label>
         <label>${livre ? _('Onde') : _('Onde saiu')} <input data-destaque-campo="dVeiculo" value="${esc(c.veiculo)}" placeholder="${esc(livre ? _('Instituição, grupo, parceria… (opcional)') : _('Revista, livro, evento…'))}"></label>
         <label>${_('Link')} <input type="url" data-destaque-campo="link" value="${esc(it.link || '')}" placeholder="${esc(_('https:// (opcional)'))}"></label>
+        <label>${_('Tipo do segundo link')}
+          <select data-destaque-campo="linkExtraTipo">
+            ${Site.TIPOS_LINK_EXTRA.map(([id, rot]) => `<option value="${id}"${(it.linkExtraTipo || 'pdf') === id ? ' selected' : ''}>${esc(_(rot))}</option>`).join('')}
+          </select>
+        </label>
+        <label>${_('Segundo link (acesso aberto, dados…)')} <input type="url" data-destaque-campo="linkExtra" value="${esc(it.linkExtra || '')}" placeholder="${esc(_('https:// (opcional)'))}"></label>
         <label class="campo-largo">${livre ? _('Sobre') : _('Sobre o trabalho')}
           <textarea data-destaque-campo="dTexto" rows="2" placeholder="${esc(_('Em uma ou duas frases: do que trata e o que mostra.'))}">${esc(c.texto)}</textarea></label>
         ${siteEmIngles() ? `
@@ -1960,13 +2198,124 @@
       </section>`;
   }
 
+  function pareceTerceiraPessoa(bio) {
+    const t = Site.textoPuro(bio || '').trim();
+    return /^(Possui\s+(gradua|mestrado|doutorado|bacharelado|licenciatura)|Graduad[oa]\s+em|Bacharel\s+em|Mestr[ea]\s+em|Doutor[a]?\s+em|Atualmente\s+[ée]\s+|Tem\s+experi[êe]ncia\s+na\s+[áa]rea)/i.test(t);
+  }
+
+  function podeRestaurarBioEn() {
+    return !!estado.perfil.bioEnOriginal && (estado.perfil.bioEn || '') !== estado.perfil.bioEnOriginal;
+  }
+
+  function blocoLinksExtras(p, ingles) {
+    const extras = Array.isArray(p.linksExtras) ? p.linksExtras : [];
+    return `
+      <div class="links-extras" id="links-extras">
+        <h3>${_('Outros links (opcional)')}</h3>
+        ${extras.map((l, i) => `
+        <div class="linha-link-extra" data-link-extra-linha="${i}">
+          <label>${_('Rótulo')}
+            <input data-link-extra="${i}" data-campo="rotulo" value="${esc(l.rotulo || '')}" list="sugestoes-links" placeholder="${esc(_('Ex.: GitHub, ResearchGate, Laboratório'))}"></label>
+          <label>${_('Endereço')}
+            <input type="url" data-link-extra="${i}" data-campo="url" value="${esc(l.url || '')}" placeholder="https://"></label>
+          ${ingles ? `<label class="rotulo-en">${_('Rótulo em inglês')}
+            <input data-link-extra="${i}" data-campo="rotuloEn" value="${esc(l.rotuloEn || '')}" lang="en" placeholder="${esc(l.rotulo || '')}"></label>` : ''}
+          <button type="button" class="icone" data-acao="remover-link-extra" data-indice="${i}" title="${esc(_('Remover este link'))}" aria-label="${esc(_('Remover este link'))}">✕</button>
+        </div>`).join('')}
+        ${extras.length < MAX_LINKS_EXTRAS ? `<button type="button" class="link" data-acao="adicionar-link-extra">${_('+ Adicionar outro link')}</button>` : ''}
+      </div>`;
+  }
+
+  function blocoDisponibilidadeEditor(p, ingles) {
+    const aberto = !!(p.orientacao || p.imprensa || p.bioTerceira || p.baixarFoto);
+    return `
+      <details class="cartao cartao-opcional" id="cartao-disponibilidade"${aberto ? ' open' : ''}>
+        <summary><strong>${_('Orientação, imprensa e eventos (opcional)')}</strong></summary>
+        <p class="dica">${_('Ajuda estudantes, organizadores de eventos e jornalistas a saber como te abordar.')}</p>
+        <div class="grade-opcional">
+          <label>${_('Para potenciais orientandos')}
+            <textarea data-perfil="orientacao" rows="2" placeholder="${esc(_('Ex.: Estou aceitando orientandos de mestrado e iniciação científica em temas ligados a… Envie um e-mail com…'))}">${esc(p.orientacao || '')}</textarea></label>
+          ${ingles ? `<label class="rotulo-en">${_('Em inglês')}
+            <textarea data-perfil="orientacaoEn" rows="2" lang="en">${esc(p.orientacaoEn || '')}</textarea></label>` : ''}
+          <label>${_('Temas para imprensa, palestras e convites')}
+            <textarea data-perfil="imprensa" rows="2" placeholder="${esc(_('Ex.: Disponível para comentar regulação digital e políticas públicas.'))}">${esc(p.imprensa || '')}</textarea></label>
+          ${ingles ? `<label class="rotulo-en">${_('Em inglês')}
+            <textarea data-perfil="imprensaEn" rows="2" lang="en">${esc(p.imprensaEn || '')}</textarea></label>` : ''}
+          <label>${_('Mini-bio em 3ª pessoa (para eventos e palestras)')}
+            <textarea id="bio-terceira" data-perfil="bioTerceira" rows="3" placeholder="${esc(_('Pronta para copiar em programações, mesas e releases.'))}">${esc(p.bioTerceira || '')}</textarea>
+            ${estado.perfil.bioOriginal && !p.bioTerceira ? `<button type="button" class="link acao-inline" data-acao="usar-lattes-terceira">${_('Usar resumo original do Lattes')}</button>` : ''}</label>
+          ${ingles ? `<label class="rotulo-en">${_('Em inglês')}
+            <textarea data-perfil="bioTerceiraEn" rows="3" lang="en">${esc(p.bioTerceiraEn || '')}</textarea></label>` : ''}
+          <label class="opcao-check">
+            <input type="checkbox" data-perfil-check="baixarFoto"${p.baixarFoto ? ' checked' : ''}>
+            <span>${_('Oferecer minha foto para baixar (imprensa e eventos)')}</span>
+          </label>
+        </div>
+      </details>`;
+  }
+
+  function normBusca(t) {
+    return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  }
+
+  function itemCombinaBusca(it, qNorm) {
+    if (!qNorm) return true;
+    const texto = [it.periodo, it.titulo, it.detalhe, it.obs, it.descricao, it.obra, it.veiculo, it.autores, it.link].filter(Boolean).join(' ');
+    return normBusca(texto).includes(qNorm);
+  }
+
+  function telaBarraCuradoria() {
+    const secs = estado.secoes.map((s, si) => ({ s, si })).filter(({ s }) => s.tipo !== 'livre');
+    if (!secs.length) return '';
+    return `
+      <section class="cartao curadoria-barra">
+        <div class="curadoria-busca">
+          <label for="busca-conteudo" class="invisivel">${_('Buscar nas seções do currículo')}</label>
+          <input type="search" id="busca-conteudo" value="${esc(ui.buscaConteudo || '')}" placeholder="${esc(_('Filtrar por título, tema, coautor ou ano…'))}">
+          <button type="button" class="link" data-acao="limpar-busca" id="limpar-busca"${ui.buscaConteudo ? '' : ' hidden'}>${_('Limpar busca')}</button>
+        </div>
+        ${secs.length >= 2 ? `<nav class="atalhos-curadoria" aria-label="${esc(_('Buscar nas seções do currículo'))}">
+          ${secs.map(({ s, si }) => `<button type="button" data-acao="pular-secao" data-secao="${si}">${esc(s.titulo)} <span>(${s.itens.length})</span></button>`).join('')}
+        </nav>` : ''}
+      </section>`;
+  }
+
+  function renderListaSecoes(primeiraProducao) {
+    const q = (ui.buscaConteudo || '').trim();
+    const html = estado.secoes.map((s, si) => (s.tipo === 'livre' ? '' : (si === primeiraProducao && !q ? telaDicaDestaques() : '') + telaSecao(s, si))).join('');
+    if (q && !html.trim()) {
+      return `<p class="cartao vazio">${esc(_('Nenhum item encontrado para “{q}”.', { q }))}</p>`;
+    }
+    return html;
+  }
+
+  function atualizarListaSecoes() {
+    const alvo = document.getElementById('lista-secoes');
+    if (!alvo) return;
+    const primeiraProducao = estado.secoes.findIndex(s => s.tipo === 'producao');
+    alvo.innerHTML = renderListaSecoes(primeiraProducao);
+    const btn = document.getElementById('limpar-busca');
+    if (btn) btn.hidden = !(ui.buscaConteudo || '').trim();
+  }
+
+  function anoFimPeriodo(periodo) {
+    const p = String(periodo || '');
+    if (/\b(atual|present)\b/i.test(p)) return new Date().getFullYear();
+    const m = p.match(/(?:19|20)\d{2}/g);
+    return m ? Number(m[m.length - 1]) : 0;
+  }
+
   // Seção sem nada marcado começa recolhida: currículos grandes chegam a ter 50 seções.
   function telaSecao(s, si) {
+    const qNorm = normBusca((ui.buscaConteudo || '').trim());
+    const indices = s.itens.map((it, ii) => ({ it, ii })).filter(({ it }) => itemCombinaBusca(it, qNorm));
+    if (qNorm && !indices.length) return '';
     const total = s.itens.length;
     const marcados = s.itens.filter(i => i.manter).length;
-    const visiveis = ui.expandidas.has(s.id) ? total
+    const temAnos = s.itens.some(it => anoFimPeriodo(it.periodo) > 0);
+    const visiveis = qNorm || ui.expandidas.has(s.id) ? indices.length
       : !marcados ? 0
-      : total <= ITENS_VISIVEIS + 2 ? total : ITENS_VISIVEIS;
+      : indices.length <= ITENS_VISIVEIS + 2 ? indices.length : ITENS_VISIVEIS;
     return `
       <section class="cartao secao${marcados ? '' : ' vazia'}${visiveis ? '' : ' recolhida'}" data-secao="${si}">
         <header class="secao-topo">
@@ -1974,12 +2323,13 @@
           <span class="contagem" id="contagem-${si}">${contagemSecao(s)}</span>
           <span class="secao-acoes">
             ${visiveis ? '' : `<button type="button" class="link" data-acao="expandir" data-secao="${si}">${total === 1 ? _('Ver o item') : _('Ver os {n} itens', { n: total })}</button>`}
+            ${temAnos && total > 1 ? `<button type="button" class="link" data-acao="recentes" data-anos="5" data-secao="${si}">${_('Últimos 5 anos')}</button><button type="button" class="link" data-acao="recentes" data-anos="10" data-secao="${si}">${_('Últimos 10 anos')}</button>` : ''}
             ${marcados < total ? `<button type="button" class="link" data-acao="todos" data-secao="${si}">${_('Marcar todos')}</button>` : ''}
             ${marcados ? `<button type="button" class="link" data-acao="nenhum" data-secao="${si}">${_('Desmarcar todos')}</button>` : ''}
           </span>
         </header>
-        ${visiveis ? `<ul class="itens">${s.itens.slice(0, visiveis).map((it, ii) => telaItem(s, si, it, ii)).join('')}</ul>` : ''}
-        ${visiveis && visiveis < total ? `<button type="button" class="mais" data-acao="expandir" data-secao="${si}">${_('Mostrar todos os {n}', { n: total })}</button>` : ''}
+        ${visiveis ? `<ul class="itens">${indices.slice(0, visiveis).map(({ it, ii }) => telaItem(s, si, it, ii)).join('')}</ul>` : ''}
+        ${!qNorm && visiveis && visiveis < total ? `<button type="button" class="mais" data-acao="expandir" data-secao="${si}">${_('Mostrar todos os {n}', { n: total })}</button>` : ''}
       </section>`;
   }
 
@@ -2034,6 +2384,19 @@
           <span>${_('Link')} <em>${_('(opcional: página do artigo, PDF, vídeo…)')}</em></span>
           <input type="url" data-editor-link="${chave}" value="${esc(it.link || '')}" placeholder="https://">
         </label>
+        ${s.tipo === 'producao' ? `
+        <div class="editor-link-extra">
+          <label class="editor-link">
+            <span>${_('Tipo do segundo link')}</span>
+            <select data-editor-link-extra-tipo="${chave}">
+              ${Site.TIPOS_LINK_EXTRA.map(([id, rot]) => `<option value="${id}"${(it.linkExtraTipo || 'pdf') === id ? ' selected' : ''}>${esc(_(rot))}</option>`).join('')}
+            </select>
+          </label>
+          <label class="editor-link">
+            <span>${_('Segundo link (acesso aberto, dados…)')}</span>
+            <input type="url" data-editor-link-extra="${chave}" value="${esc(it.linkExtra || '')}" placeholder="https://">
+          </label>
+        </div>` : ''}
         <span class="editor-acoes">
           <button type="button" class="botao pequeno" data-acao="salvar-edicao" data-item="${chave}">${_('Salvar')}</button>
           <button type="button" class="link" data-acao="cancelar-edicao" data-item="${chave}">${_('Cancelar')}</button>
@@ -2142,8 +2505,11 @@
     ui.erro = '';
     ui.erroArquivo = true;
     try {
-      const bytes = await arquivo.arrayBuffer();
-      if (/^PK/.test(String.fromCharCode.apply(null, new Uint8Array(bytes.slice(0, 2))))) {
+      let bytes = await arquivo.arrayBuffer();
+      const cab = new Uint8Array(bytes.slice(0, 4));
+      if (typeof Zip !== 'undefined' && Zip.ehZip(cab)) {
+        bytes = await Zip.extrairXml(bytes);
+      } else if (/^PK/.test(String.fromCharCode.apply(null, cab.slice(0, 2)))) {
         throw Object.assign(new Error(_('Esse é o arquivo compactado (.zip) que o Lattes baixa. Descompacte-o e traga o arquivo .xml que está dentro.')), { amigavel: true });
       }
       const texto = Lattes.decodificar(bytes);
@@ -2161,6 +2527,60 @@
     } catch (e) {
       console.error(e);
       ui.erro = e.amigavel ? e.message : _('Não consegui ler este arquivo. Confira se é o index.html do seu site ou o currículo em XML baixado no Lattes.');
+      render();
+    }
+  }
+
+  function resolverUrlSite(entrada) {
+    const t = String(entrada || '').trim().replace(/^@/, '');
+    if (!t) return { url: '', usuario: '' };
+    if (USUARIO_VALIDO.test(t)) {
+      const u = t.toLowerCase();
+      return { url: `https://${u}.github.io/`, usuario: u };
+    }
+    try {
+      const u = new URL(/^https?:\/\//i.test(t) ? t : 'https://' + t);
+      const m = u.hostname.match(/^([a-z\d-]+)\.github\.io$/i);
+      return { url: u.href, usuario: m && USUARIO_VALIDO.test(m[1]) ? m[1].toLowerCase() : '' };
+    } catch (e) {
+      return { url: '', usuario: '' };
+    }
+  }
+
+  async function buscarSitePublicado(entrada) {
+    ui.erroSite = '';
+    ui.erro = '';
+    ui.urlSite = entrada;
+    const alvo = resolverUrlSite(entrada);
+    if (!alvo.url) {
+      ui.erroSite = _('Informe um usuário do GitHub ou um endereço válido (por exemplo, seu-usuario ou https://seu-usuario.github.io).').replace(/<\/?code>/g, '');
+      render();
+      return;
+    }
+    ui.buscandoSite = true;
+    render();
+    try {
+      const resp = await fetch(alvo.url, { cache: 'no-store' });
+      if (resp.status === 404) {
+        throw Object.assign(new Error(_('Não encontrei nenhum site publicado em {url}. Confira o usuário do GitHub ou envie o arquivo index.html abaixo.', { url: alvo.url })), { amigavel: true });
+      }
+      if (!resp.ok) {
+        throw Object.assign(new Error(_('Não consegui ler o site em {url}. Talvez ele bloqueie acesso de outro endereço; baixe o index.html no GitHub e envie abaixo.', { url: alvo.url })), { amigavel: true });
+      }
+      const texto = await resp.text();
+      reabrirSite(texto);
+      if (alvo.usuario && !estado.publicacao.usuario) estado.publicacao.usuario = alvo.usuario;
+      ui.urlSite = '';
+      ui.expandidas.clear();
+      ui.textoCompleto.clear();
+      ui.editando = null;
+      salvar();
+      window.scrollTo(0, 0);
+    } catch (e) {
+      console.error(e);
+      ui.erroSite = e.amigavel ? e.message : _('Não consegui ler o site em {url}. Talvez ele bloqueie acesso de outro endereço; baixe o index.html no GitHub e envie abaixo.', { url: alvo.url });
+    } finally {
+      ui.buscandoSite = false;
       render();
     }
   }
@@ -2350,6 +2770,135 @@
         atualizarBio();
         break;
 
+      case 'restaurar-bio-en':
+        estado.perfil.bioEn = estado.perfil.bioEnOriginal;
+        document.getElementById('bio-en').innerHTML = htmlEditorBio(estado.perfil.bioEn);
+        atualizarBio();
+        break;
+
+      case 'copiar-bio-terceira':
+      case 'usar-lattes-terceira': {
+        const fonte = b.dataset.acao === 'copiar-bio-terceira' ? Site.textoPuro(estado.perfil.bio) : estado.perfil.bioOriginal;
+        if (!fonte) break;
+        estado.perfil.bioTerceira = fonte.trim();
+        const ta = document.getElementById('bio-terceira');
+        if (ta) ta.value = estado.perfil.bioTerceira;
+        const det = document.getElementById('cartao-disponibilidade');
+        if (det) det.open = true;
+        salvar();
+        avisar(_('Texto guardado na mini-bio para eventos.'));
+        break;
+      }
+
+      case 'adicionar-link-extra': {
+        if (!Array.isArray(estado.perfil.linksExtras)) estado.perfil.linksExtras = [];
+        if (estado.perfil.linksExtras.length >= MAX_LINKS_EXTRAS) break;
+        estado.perfil.linksExtras.push({ rotulo: '', rotuloEn: '', url: '' });
+        salvar();
+        const el = document.getElementById('links-extras');
+        if (el) el.outerHTML = blocoLinksExtras(estado.perfil, siteEmIngles());
+        const novo = app.querySelector(`.linha-link-extra[data-link-extra-linha="${estado.perfil.linksExtras.length - 1}"] input`);
+        if (novo) novo.focus();
+        break;
+      }
+
+      case 'remover-link-extra': {
+        const idx = Number(b.dataset.indice);
+        if (Array.isArray(estado.perfil.linksExtras)) estado.perfil.linksExtras.splice(idx, 1);
+        salvar();
+        const el = document.getElementById('links-extras');
+        if (el) el.outerHTML = blocoLinksExtras(estado.perfil, siteEmIngles());
+        break;
+      }
+
+      case 'limpar-busca': {
+        ui.buscaConteudo = '';
+        const inp = document.getElementById('busca-conteudo');
+        if (inp) { inp.value = ''; inp.focus(); }
+        atualizarListaSecoes();
+        break;
+      }
+
+      case 'pular-secao': {
+        const s = estado.secoes[secao];
+        if (!s) break;
+        ui.expandidas.add(s.id);
+        trocarSecao(secao);
+        const alvo = app.querySelector(`section[data-secao="${secao}"]`);
+        if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        break;
+      }
+
+      case 'recentes': {
+        const anos = Number(b.dataset.anos) || 5;
+        const limite = new Date().getFullYear() - anos + 1;
+        const s = estado.secoes[secao];
+        let removeuDestaque = false;
+        let marcados = 0;
+        for (const it of s.itens) {
+          const ano = anoFimPeriodo(it.periodo);
+          if (!ano) continue;
+          const manter = ano >= limite;
+          it.manter = manter;
+          if (!manter && it.destaque) { it.destaque = false; removeuDestaque = true; }
+          if (manter) marcados++;
+        }
+        ui.expandidas.add(s.id);
+        if (removeuDestaque) { renumerarDestaques(); trocarDestaques(); }
+        salvar();
+        trocarSecao(secao);
+        atualizarContadores(secao);
+        avisar(_('{n} itens marcados nesta seção.', { n: marcados }));
+        break;
+      }
+
+      case 'verificar-ar': {
+        const aviso = document.getElementById('estado-ar');
+        const u = usuarioAtual();
+        if (!u) {
+          if (aviso) aviso.textContent = _('Preencha seu nome de usuário do GitHub primeiro.');
+          break;
+        }
+        const url = `https://${u}.github.io/`;
+        if (aviso) aviso.textContent = _('Verificando…');
+        fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' }).then(r => {
+          if (aviso) aviso.textContent = r.ok
+            ? _('Seu site já está respondendo em {url}!', { url })
+            : _('Ainda não respondeu (talvez o GitHub ainda esteja publicando; aguarde um minuto e tente de novo).');
+        }).catch(() => {
+          if (aviso) aviso.textContent = _('Ainda não respondeu (talvez o GitHub ainda esteja publicando; aguarde um minuto e tente de novo).');
+        });
+        break;
+      }
+
+      case 'baixar-qr-svg': {
+        const svg = svgQrAtual();
+        if (!svg.startsWith('<svg')) break;
+        baixarBlob(new Blob([svg], { type: 'image/svg+xml' }), `${usuarioAtual() || 'site'}-qrcode.svg`);
+        break;
+      }
+
+      case 'baixar-qr-png': {
+        if (typeof QrCode === 'undefined') break;
+        try {
+          const svg = QrCode.svg(urlQrAtual(), { margem: 4, tamanho: 1024, cor: '#1f2328', fundo: '#ffffff' });
+          const blobSvg = new Blob([svg], { type: 'image/svg+xml' });
+          const url = URL.createObjectURL(blobSvg);
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024;
+            canvas.height = 1024;
+            canvas.getContext('2d').drawImage(img, 0, 0, 1024, 1024);
+            URL.revokeObjectURL(url);
+            canvas.toBlob(bPng => { if (bPng) baixarBlob(bPng, `${usuarioAtual() || 'site'}-qrcode.png`); }, 'image/png');
+          };
+          img.onerror = () => URL.revokeObjectURL(url);
+          img.src = url;
+        } catch (err) { /* ignora erro de QR */ }
+        break;
+      }
+
       case 'inserir-link':
         if (!pedirLink()) avisar(_('Selecione um trecho do texto “Sobre você” para virar link.'));
         break;
@@ -2480,7 +3029,7 @@
       case 'restaurar-item': {
         // Volta os campos do lápis ao texto do Lattes; vale ao salvar.
         const it = estado.secoes[si].itens[ii];
-        const seletor = { titulo: 'data-editor', detalhe: 'data-editor-detalhe', descricao: 'data-editor-descricao', obs: 'data-editor-obs', link: 'data-editor-link' };
+        const seletor = { titulo: 'data-editor', detalhe: 'data-editor-detalhe', descricao: 'data-editor-descricao', obs: 'data-editor-obs', link: 'data-editor-link', linkExtra: 'data-editor-link-extra', linkExtraTipo: 'data-editor-link-extra-tipo' };
         for (const c of EDITAVEIS) {
           const campo = app.querySelector(`[${seletor[c]}="${si}:${ii}"]`);
           if (campo && it[c + 'Original'] != null) campo.value = it[c + 'Original'];
@@ -2495,9 +3044,13 @@
     const it = estado.secoes[si].itens[ii];
     const ta = app.querySelector(`[data-editor="${si}:${ii}"]`);
     const campoLink = app.querySelector(`[data-editor-link="${si}:${ii}"]`);
+    const campoLinkExtra = app.querySelector(`[data-editor-link-extra="${si}:${ii}"]`);
+    const campoLinkExtraTipo = app.querySelector(`[data-editor-link-extra-tipo="${si}:${ii}"]`);
     const texto = ta ? ta.value.replace(/\s+/g, ' ').trim() : '';
     if (texto) gravarCampo(it, 'titulo', texto);
     if (campoLink) gravarCampo(it, 'link', campoLink.value.trim());
+    if (campoLinkExtra) gravarCampo(it, 'linkExtra', campoLinkExtra.value.trim());
+    if (campoLinkExtraTipo) gravarCampo(it, 'linkExtraTipo', campoLinkExtraTipo.value);
     // Detalhe e descrição em português; o original do Lattes fica guardado para a reimportação.
     const campoDetalhe = app.querySelector(`[data-editor-detalhe="${si}:${ii}"]`);
     if (campoDetalhe) gravarCampo(it, 'detalhe', campoDetalhe.value.replace(/\s+/g, ' ').trim());
@@ -2515,6 +3068,11 @@
   }
 
   app.addEventListener('submit', e => {
+    if (e.target.id === 'buscar-site-publicado') {
+      e.preventDefault();
+      if (!ui.buscandoSite) buscarSitePublicado(e.target.elements.site.value);
+      return;
+    }
     if (e.target.id !== 'buscar-lattes') return;
     e.preventDefault();
     if (!ui.buscando) buscarLattes(e.target.elements.lattes.value);
@@ -2544,9 +3102,9 @@
       mudarLargura(ui.largura + passo);
       return;
     }
-    const campo = e.target.closest('[data-editor], [data-editor-link], [data-editor-detalhe], [data-editor-descricao], [data-editor-obs], [data-editor-campo]');
+    const campo = e.target.closest('[data-editor], [data-editor-link], [data-editor-link-extra], [data-editor-detalhe], [data-editor-descricao], [data-editor-obs], [data-editor-campo]');
     if (!campo) return;
-    const [si, ii] = (campo.dataset.editor || campo.dataset.editorLink || campo.dataset.editorDetalhe || campo.dataset.editorDescricao || campo.dataset.editorObs || campo.dataset.item).split(':').map(Number);
+    const [si, ii] = (campo.dataset.editor || campo.dataset.editorLink || campo.dataset.editorLinkExtra || campo.dataset.editorDetalhe || campo.dataset.editorDescricao || campo.dataset.editorObs || campo.dataset.item).split(':').map(Number);
     // Texto longo: Enter quebra linha, em vez de salvar. O campo do curso, nas disciplinas, é de uma linha.
     const obs = campo.dataset.editorObs || campo.dataset.editorCampo === 'obsEn';
     const longo = campo.dataset.editorDescricao || campo.dataset.editorCampo === 'descricaoEn' || (obs && campo.rows > 1);
@@ -2591,6 +3149,12 @@
     const t = e.target;
 
     if (t.dataset.aparencia) { mudarAparencia(t); return; }
+    if (t.dataset.qrAlvo !== undefined) { ui.qrAlvo = t.value; atualizarQr(); return; }
+    if (t.dataset.perfilCheck) {
+      estado.perfil[t.dataset.perfilCheck] = t.checked;
+      salvar();
+      return;
+    }
     if (t.dataset.fotoProporcao !== undefined) {
       estado.aparencia.fotoProporcao = t.value ? Number(t.value) : null;
       salvar();
@@ -2649,6 +3213,19 @@
       return;
     }
     if (t.classList && t.classList.contains('editor-bio')) { atualizarBio(); return; }
+    if (t.id === 'busca-conteudo') {
+      ui.buscaConteudo = t.value;
+      atualizarListaSecoes();
+      return;
+    }
+    if (t.dataset.linkExtra !== undefined) {
+      const idx = Number(t.dataset.linkExtra);
+      if (estado.perfil.linksExtras && estado.perfil.linksExtras[idx]) {
+        estado.perfil.linksExtras[idx][t.dataset.campo] = t.dataset.campo === 'url' ? t.value.trim() : t.value;
+        salvar();
+      }
+      return;
+    }
     if (t.dataset.publicar === 'usuario') {
       estado.publicacao.usuario = t.value.trim().replace(/^@/, '');
       salvar();
@@ -2748,10 +3325,14 @@
     estado.perfil.bio = serializarBio(pt);
     document.getElementById('contador').textContent = _('{n} caracteres', { n: Site.textoPuro(estado.perfil.bio).length });
     document.getElementById('restaurar-bio').hidden = !podeRestaurarBio();
+    const dica3 = document.getElementById('dica-terceira-pessoa');
+    if (dica3) dica3.hidden = !pareceTerceiraPessoa(estado.perfil.bio);
     const en = document.getElementById('bio-en');
     if (en) {
       estado.perfil.bioEn = serializarBio(en);
       document.getElementById('contador-en').textContent = _('{n} caracteres', { n: Site.textoPuro(estado.perfil.bioEn).length });
+      const restEn = document.getElementById('restaurar-bio-en');
+      if (restEn) restEn.hidden = !podeRestaurarBioEn();
     }
     salvar();
   }
