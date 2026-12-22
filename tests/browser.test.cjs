@@ -254,6 +254,71 @@ test('sugestão em cinza: Tab num campo vazio preenche com a sugestão e o próx
   assert.notEqual(await page.evaluate(() => document.activeElement.id), 'subtitulo');
 });
 
+test('sugestão de tradução: com o tradutor do navegador, preenche os campos vazios e marca até revisar', { timeout: 30000 }, async t => {
+  const page = await browser.newPage();
+  page.erros = [];
+  page.on('pageerror', e => page.erros.push(e.message));
+  t.after(async () => {
+    assert.deepEqual(page.erros, [], 'Erros JavaScript na página');
+    await page.close();
+  });
+  // Um Translator de mentira no lugar do que o Chrome traz: prefixa "EN:".
+  await page.evaluateOnNewDocument(() => {
+    window.Translator = class {
+      static async availability() { return 'available'; }
+      static async create() { return { translate: async s => 'EN: ' + s, destroy() {} }; }
+    };
+  });
+  const s = estado();
+  s.aparencia.idioma = 'ambos';
+  s.perfil.bio = 'Pesquiso cortes.';
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.goto(base, { waitUntil: 'networkidle0' });
+  await page.evaluate(v => localStorage.setItem('construtor-site:v1', JSON.stringify(v)), s);
+  await page.reload({ waitUntil: 'networkidle0' });
+
+  const botao = await page.waitForSelector('[data-acao="sugerir-traducao"]');
+  assert.match(await botao.evaluate(b => b.textContent), /3 campos/); // apresentação, linha abaixo do nome, interesses
+  await botao.click();
+  await page.waitForSelector('#bio-en[data-en-auto]');
+  assert.equal(await page.$eval('#bio-en', el => el.textContent), 'EN: Pesquiso cortes.');
+  assert.equal(await page.$eval('#subtitulo-en', el => el.value), 'EN: Pesquisadora');
+  assert.equal(await page.$$eval('[data-en-auto]', els => els.length), 3);
+  assert.match(await page.$eval('#aviso-en', el => el.textContent), /3 campos em inglês são sugestão automática/);
+
+  // Editar um campo conta como revisão.
+  await page.focus('#subtitulo-en');
+  await page.keyboard.press('End');
+  await page.keyboard.type('!');
+  assert.equal(await page.$('#subtitulo-en[data-en-auto]'), null);
+  assert.match(await page.$eval('#aviso-en', el => el.textContent), /2 campos em inglês/);
+
+  // Apagar as sugestões não revisadas: o revisado fica.
+  await page.click('[data-acao="desfazer-traducoes"]');
+  await page.waitForFunction(() => !document.querySelector('[data-en-auto]'));
+  assert.equal(await page.$eval('#subtitulo-en', el => el.value), 'EN: Pesquisadora!');
+  assert.equal(await page.$eval('#bio-en', el => el.textContent), '');
+});
+
+test('sugestão de tradução: sem o tradutor do navegador, nada muda', { timeout: 30000 }, async t => {
+  const page = await browser.newPage();
+  page.erros = [];
+  page.on('pageerror', e => page.erros.push(e.message));
+  t.after(async () => {
+    assert.deepEqual(page.erros, [], 'Erros JavaScript na página');
+    await page.close();
+  });
+  await page.evaluateOnNewDocument(() => { delete window.Translator; });
+  const s = estado();
+  s.aparencia.idioma = 'ambos';
+  await page.goto(base, { waitUntil: 'networkidle0' });
+  await page.evaluate(v => localStorage.setItem('construtor-site:v1', JSON.stringify(v)), s);
+  await page.reload({ waitUntil: 'networkidle0' });
+  await page.waitForSelector('#aviso-en');
+  assert.match(await page.$eval('#aviso-en', el => el.textContent), /Sem tradução automática/);
+  assert.equal(await page.$('[data-acao="sugerir-traducao"]'), null);
+});
+
 test('etapa 0: carrega site publicado direto pelo usuário do GitHub', { timeout: 30000 }, async t => {
   const page = await browser.newPage();
   page.erros = [];
@@ -381,6 +446,27 @@ test('etapa 1: importa arquivo .zip do Lattes com resumo em inglês e HOME-PAGE-
   assert.equal(semDoi.paginas, '10-25');
   assert.match(comDoi.link, /doi\.org\/10\.1000\/xyz/);
   assert.equal(st.secoes.find(s => s.id.includes('Livros')).itens[0].organizado, true);
+});
+
+test('reimportar: o resumo em inglês do Lattes substitui a sugestão automática não revisada', { timeout: 30000 }, async t => {
+  const page = await paginaComEstado(t);
+  const s = estado();
+  s.etapa = 'lattes';
+  s.aparencia.idioma = 'ambos';
+  s.perfil.bioEn = 'EN: Possui graduação em Direito.';
+  s.perfil.enAuto = ['bioEn'];
+  await page.evaluate(v => localStorage.setItem('construtor-site:v1', JSON.stringify(v)), s);
+  await page.reload({ waitUntil: 'networkidle0' });
+  await page.waitForSelector('.outras-formas summary');
+  await page.click('.outras-formas summary');
+  const upload = await page.waitForSelector('input[data-arquivo="lattes"]');
+  await upload.uploadFile(path.join(temp, 'lattes.zip')); // criado pelo teste anterior
+  await page.waitForFunction(() => {
+    const raw = localStorage.getItem('construtor-site:v1');
+    return raw && JSON.parse(raw).perfil.bioEn === 'Researcher in Law.';
+  });
+  const st = await page.evaluate(() => JSON.parse(localStorage.getItem('construtor-site:v1')));
+  assert.ok(!(st.perfil.enAuto || []).includes('bioEn'));
 });
 
 test('conteúdo, QR Code na publicação, ?lang=en, filtro e Citar no site móvel', { timeout: 45000 }, async t => {

@@ -429,6 +429,10 @@ h3.rotulo-en + .dica { margin-top: .15rem; }
 .editor-en .dica { margin: 0; font-size: .82rem; }
 /* Na lista, o título em inglês que a pessoa escreveu aparece embaixo do português. */
 .en-item { font-size: .85rem; color: var(--suave); }
+/* Campo em inglês preenchido pelo tradutor do navegador e ainda não revisado (js/sugestao.js). */
+#app [data-en-auto] { background: var(--destaque-fundo); border-color: #d4a72c; }
+.en-item[data-en-auto] { padding: 0 .2rem; border-radius: 3px; }
+#aviso-en .barra-acoes { display: inline-flex; flex-wrap: wrap; gap: 1rem; margin-left: .4rem; }
 .en-item::before { content: "EN"; margin-right: .4rem; padding: 0 .3rem; border: 1px solid var(--borda); border-radius: 4px; font-size: .7rem; font-weight: 700; letter-spacing: .04em; vertical-align: .05em; }
 
 .editor-bio {

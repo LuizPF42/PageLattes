@@ -4,11 +4,11 @@
  * ("Inglês: Lê Bem" -> "English: Reads well"), países ("Estados Unidos" -> "United States") e nomes
  * de instituição ("Universidade Federal de Minas Gerais" -> "Federal University of Minas Gerais").
  *
- * Não há tradução automática de texto aqui, nem em lugar nenhum do PageLattes: o vocabulário destas
+ * Não há tradução automática de texto aqui: o vocabulário destas
  * regras é fechado (graus, países, palavras que formam nome de instituição e algumas áreas), e o que
  * ficar fora dele volta em português, inteiro. Meia tradução ("Management of Social Projetos") parece
  * defeito; o português inteiro parece outra língua, o que é verdade. O que a pessoa escrever à mão nos
- * campos "Em inglês" do construtor vale sempre acima destas regras.
+ * campos "Em inglês" do construtor (ou aceitar como sugestão de js/sugestao.js) vale sempre acima destas regras.
  *
  * As regras de instituição vieram do tradutor estacionado em parked/traducao.js, medidas em 214
  * currículos reais (ver parked/README.md).

@@ -269,6 +269,29 @@
       'PageLattes does not translate text. The site labels (tabs, section titles, publication types), degrees, countries and the institution names it knows come out in English. What came from Lattes and what you wrote stay in Portuguese, unless you write the English version in the Content step, field by field. Whatever is left empty appears in Portuguese.',
     'Versão em inglês do site: não há tradução automática. Os campos “Em inglês” desta tela são opcionais, e o que ficar vazio aparece em português. Nas listas abaixo, o lápis (✎) de cada item abre também os campos em inglês.':
       'English version of the site: there is no automatic translation. The “In English” fields on this screen are optional, and whatever is left empty appears in Portuguese. In the lists below, the pencil (✎) of each item also opens the English fields.',
+    // sugestão de tradução com o tradutor do navegador (js/sugestao.js)
+    'Versão em inglês do site.': 'English version of the site.',
+    'Os campos “Em inglês” desta tela são opcionais, e o que ficar vazio aparece em português. Nas listas abaixo, o lápis (✎) de cada item abre também os campos em inglês.':
+      'The “In English” fields on this screen are optional, and whatever is left empty appears in Portuguese. In the lists below, the pencil (✎) of each item also opens the English fields.',
+    'Este navegador traz um tradutor que roda no seu computador: o texto não sai daqui. Ele pode sugerir a versão em inglês dos campos vazios, para você revisar.':
+      'This browser has a built-in translator that runs on your computer: the text does not leave it. It can suggest the English version of the empty fields, for you to review.',
+    'Sugerir tradução de 1 campo': 'Suggest a translation for 1 field',
+    'Sugerir tradução de {n} campos': 'Suggest translations for {n} fields',
+    'Baixando o tradutor do navegador… {p}%': 'Downloading the browser translator… {p}%',
+    'Traduzindo {n} de {total}…': 'Translating {n} of {total}…',
+    'Parar': 'Stop',
+    'Pronto: {n} campos preenchidos.': 'Done: {n} fields filled in.',
+    'O tradutor do navegador não conseguiu traduzir {n} campos; eles continuam vazios.': 'The browser translator could not translate {n} fields; they are still empty.',
+    'O tradutor do navegador não abriu ({erro}). Os campos continuam como estavam.': 'The browser translator did not start ({erro}). The fields are unchanged.',
+    '1 campo em inglês é sugestão automática ainda não revisada (com fundo amarelo). Ao editar um campo, ele conta como revisado.':
+      '1 English field is an automatic suggestion not yet reviewed (yellow background). Editing a field counts as reviewing it.',
+    '{n} campos em inglês são sugestão automática ainda não revisada (com fundo amarelo). Ao editar um campo, ele conta como revisado.':
+      '{n} English fields are automatic suggestions not yet reviewed (yellow background). Editing a field counts as reviewing it.',
+    'Dar tudo por revisado': 'Mark all as reviewed',
+    'Apagar as sugestões não revisadas': 'Delete the unreviewed suggestions',
+    'Sugestão automática: revise. Ao editar, conta como revisada.': 'Automatic suggestion: review it. Editing it counts as reviewed.',
+    'No Chrome ou no Edge, no computador, o construtor pode sugerir a tradução dos campos vazios com o tradutor que vem no navegador.':
+      'In Chrome or Edge on a computer, the builder can suggest translations for the empty fields with the browser’s built-in translator.',
     'Em inglês (opcional: vazio, fica em português)': 'In English (optional: if empty, Portuguese is shown)',
     'Texto do item em inglês': 'Item text in English',
     'Detalhe em inglês (instituição, papel…)': 'Detail in English (institution, role…)',
@@ -492,7 +515,10 @@
   // A prévia começa como o navegador de quem constrói mostraria o site: com o modo escuro ligado no
   // navegador (o Chrome tem o seu, à parte do sistema), o site publicado abre escuro no modo automático.
   const escuroNoNavegador = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const ui = { erro: '', editando: null, expandidas: new Set(), textoCompleto: new Set(), largura: 1280, temaPrevia: escuroNoNavegador ? 'escuro' : 'claro', idiomaPrevia: 'pt', bioAtivo: 'bio', buscando: false, idLattes: '', erroArquivo: false, buscaConteudo: '', buscandoSite: false, urlSite: '', erroSite: '', qrAlvo: 'inicio' };
+  const ui = { erro: '', editando: null, expandidas: new Set(), textoCompleto: new Set(), largura: 1280, temaPrevia: escuroNoNavegador ? 'escuro' : 'claro', idiomaPrevia: 'pt', bioAtivo: 'bio', buscando: false, idLattes: '', erroArquivo: false, buscaConteudo: '', buscandoSite: false, urlSite: '', erroSite: '', qrAlvo: 'inicio',
+    // Sugestão de tradução (js/sugestao.js): se o tradutor do navegador traduz pt -> en ('available',
+    // 'downloadable'...; null enquanto não se sabe), o andamento e o último recado.
+    tradutor: null, traduzindo: null, recadoTraducao: '', erroTraducao: '' };
   let estado = carregar() || novoEstado();
 
   // ---------- estado ----------
@@ -675,6 +701,7 @@
               dTitulo: antes.dTitulo, dVeiculo: antes.dVeiculo, dTexto: antes.dTexto, ordem: antes.ordem,
               // o que a pessoa escreveu em inglês também fica
               tituloEn: antes.tituloEn, detalheEn: antes.detalheEn, descricaoEn: antes.descricaoEn, obsEn: antes.obsEn, dTextoEn: antes.dTextoEn,
+              enAuto: antes.enAuto, // quais desses ainda são sugestão automática sem revisão
             };
             // O que foi editado aqui fica, e o texto do Lattes de agora passa a ser o original (é para
             // ele que "Voltar ao texto do Lattes" leva). O que não foi editado vem do Lattes: a descrição
@@ -703,22 +730,27 @@
     for (const [k, v] of Object.entries(dados.perfil.links)) if (v && !links[k]) links[k] = v;
     const bioEditada = p.bio && p.bio !== p.bioOriginal;
     const bioEnLattes = dados.perfil.bioEn || '';
-    const bioEnEditada = p.bioEn && p.bioEn !== (p.bioEnOriginal || '');
+    // A sugestão automática ainda sem revisão não conta como texto da pessoa: o resumo em inglês
+    // que ela escreveu no Lattes fica no lugar.
+    const trocaSugestao = !!bioEnLattes && Sugestao.automatico(p, 'bioEn');
+    const bioEnEditada = !trocaSugestao && p.bioEn && p.bioEn !== (p.bioEnOriginal || '');
+    const perfil = Object.assign({}, p, {
+      nome: p.nome || dados.perfil.nome,
+      bio: bioEditada ? p.bio : dados.perfil.bio,
+      bioOriginal: dados.perfil.bio,
+      bioEn: bioEnEditada ? p.bioEn : (bioEnLattes || p.bioEn || ''),
+      bioEnOriginal: bioEnLattes,
+      links,
+      // Interesses: as áreas de atuação do Lattes, a menos que a pessoa já tenha mexido na lista.
+      interesses: p.interessesEditados ? p.interesses : Site.interessesPadrao(secoes),
+    });
+    if (trocaSugestao) Sugestao.revisar(perfil, 'bioEn');
     return Object.assign({}, estado, {
       // Na primeira busca, segue para a Aparência, com a prévia já mostrando o currículo. Ao atualizar
       // do Lattes, a aparência já foi escolhida: vai direto ao conteúdo.
       etapa: estado.fonte ? 'conteudo' : 'aparencia',
       fonte: dados.fonte,
-      perfil: Object.assign({}, p, {
-        nome: p.nome || dados.perfil.nome,
-        bio: bioEditada ? p.bio : dados.perfil.bio,
-        bioOriginal: dados.perfil.bio,
-        bioEn: bioEnEditada ? p.bioEn : (bioEnLattes || p.bioEn || ''),
-        bioEnOriginal: bioEnLattes,
-        links,
-        // Interesses: as áreas de atuação do Lattes, a menos que a pessoa já tenha mexido na lista.
-        interesses: p.interessesEditados ? p.interesses : Site.interessesPadrao(secoes),
-      }),
+      perfil,
       secoes,
       ocultos: [], // já aplicados: agora todas as produções estão no estado
       edicoesOcultas: {},
@@ -802,9 +834,122 @@
   }
 
   // O site vai ter versão em inglês (só inglês, ou português e inglês): a etapa Conteúdo ganha os
-  // campos "Em inglês". Não há tradução automática; o que ficar vazio sai em português.
+  // campos "Em inglês". Tradução só como sugestão pedida (ver abaixo); o que ficar vazio sai em português.
   function siteEmIngles() {
     return estado.aparencia.idioma === 'en' || estado.aparencia.idioma === 'ambos';
+  }
+
+  // ---------- sugestão de tradução (js/sugestao.js) ----------
+  // O PageLattes não traduz sozinho. Onde o navegador traz um tradutor próprio (Chrome e Edge), a
+  // pessoa pode pedir sugestões para os campos em inglês vazios; cada uma fica marcada até ser revisada.
+
+  // Atributos de um campo em inglês que ainda é sugestão sem revisão (fundo amarelo, ver o CSS).
+  function marcaAuto(alvo, campo) {
+    return Sugestao.automatico(alvo, campo) ? ` data-en-auto title="${esc(_('Sugestão automática: revise. Ao editar, conta como revisada.'))}"` : '';
+  }
+
+  function tradutorDisponivel() {
+    return Sugestao.suportado() && ui.tradutor && ui.tradutor !== 'unavailable';
+  }
+
+  function htmlAvisoEn() {
+    if (!tradutorDisponivel()) {
+      return `<p><strong>${_('Sem tradução automática.')}</strong> ${_('Versão em inglês do site: não há tradução automática. Os campos “Em inglês” desta tela são opcionais, e o que ficar vazio aparece em português. Nas listas abaixo, o lápis (✎) de cada item abre também os campos em inglês.')}</p>
+        ${Sugestao.suportado() ? '' : `<p class="dica">${_('No Chrome ou no Edge, no computador, o construtor pode sugerir a tradução dos campos vazios com o tradutor que vem no navegador.')}</p>`}`;
+    }
+    const t = ui.traduzindo;
+    const auto = Sugestao.contar(estado);
+    let html = `<p><strong>${_('Versão em inglês do site.')}</strong> ${_('Os campos “Em inglês” desta tela são opcionais, e o que ficar vazio aparece em português. Nas listas abaixo, o lápis (✎) de cada item abre também os campos em inglês.')}</p>`;
+    if (t) {
+      html += `<p role="status">${t.baixando != null
+        ? _('Baixando o tradutor do navegador… {p}%', { p: Math.round(t.baixando * 100) })
+        : _('Traduzindo {n} de {total}…', { n: Math.min(t.feitos + 1, t.total), total: t.total })}
+        <button type="button" class="link" data-acao="parar-traducao">${_('Parar')}</button></p>`;
+    } else {
+      const n = Sugestao.pendencias(estado, Site, editandoItem).length;
+      if (n) {
+        html += `<p>${_('Este navegador traz um tradutor que roda no seu computador: o texto não sai daqui. Ele pode sugerir a versão em inglês dos campos vazios, para você revisar.')}
+          <button type="button" class="botao pequeno" data-acao="sugerir-traducao">${n === 1 ? _('Sugerir tradução de 1 campo') : _('Sugerir tradução de {n} campos', { n })}</button></p>`;
+      }
+      if (ui.recadoTraducao) html += `<p role="status">${esc(ui.recadoTraducao)}</p>`;
+    }
+    if (ui.erroTraducao) html += `<p class="erro" role="alert">${esc(ui.erroTraducao)}</p>`;
+    if (auto) {
+      html += `<p>${auto === 1
+        ? _('1 campo em inglês é sugestão automática ainda não revisada (com fundo amarelo). Ao editar um campo, ele conta como revisado.')
+        : _('{n} campos em inglês são sugestão automática ainda não revisada (com fundo amarelo). Ao editar um campo, ele conta como revisado.', { n: auto })}
+        ${t ? '' : `<span class="barra-acoes">
+          <button type="button" class="link" data-acao="revisar-traducoes">${_('Dar tudo por revisado')}</button>
+          <button type="button" class="link" data-acao="desfazer-traducoes">${_('Apagar as sugestões não revisadas')}</button></span>`}</p>`;
+    }
+    return html;
+  }
+
+  function trocarAvisoEn() {
+    const el = document.getElementById('aviso-en');
+    if (el) el.innerHTML = htmlAvisoEn();
+  }
+
+  // O item aberto no lápis fica fora das sugestões, para não brigar com o que a pessoa digita.
+  function editandoItem(si, ii) {
+    return ui.editando === `${si}:${ii}`;
+  }
+
+  // A pessoa mexeu num campo que era sugestão: passa a contar como revisado.
+  function revisou(alvo, campo, el) {
+    if (!Sugestao.revisar(alvo, campo)) return;
+    if (el) { el.removeAttribute('data-en-auto'); el.removeAttribute('title'); }
+    trocarAvisoEn();
+  }
+
+  // Se o navegador traduz português -> inglês. Pergunta uma vez; a resposta só muda o aviso.
+  if (Sugestao.suportado()) {
+    Sugestao.disponibilidade().then(d => {
+      ui.tradutor = d;
+      if (estado.etapa === 'conteudo') trocarAvisoEn();
+    });
+  }
+
+  // Precisa começar dentro do clique: criar o tradutor (e baixar o pacote de idioma) pede um gesto.
+  async function sugerirTraducao() {
+    if (ui.traduzindo) return;
+    const lista = Sugestao.pendencias(estado, Site, editandoItem);
+    if (!lista.length) return;
+    const andamento = { feitos: 0, total: lista.length, baixando: null, parar: false };
+    ui.traduzindo = andamento;
+    ui.recadoTraducao = '';
+    ui.erroTraducao = '';
+    const criando = Sugestao.criarTradutor(f => { andamento.baixando = f; trocarAvisoEn(); });
+    trocarAvisoEn();
+    let tradutor = null;
+    let preenchidos = 0;
+    let falhas = 0;
+    try {
+      tradutor = await criando;
+      andamento.baixando = null;
+      for (const p of lista) {
+        if (andamento.parar) break;
+        trocarAvisoEn();
+        try {
+          const valor = await Sugestao.traduzirPendencia(p, tradutor.traduzir);
+          if (Sugestao.aplicar(estado, p, valor)) preenchidos++;
+        } catch (err) {
+          falhas++;
+        }
+        andamento.feitos++;
+        salvar();
+      }
+      ui.recadoTraducao = _('Pronto: {n} campos preenchidos.', { n: preenchidos });
+      if (falhas) ui.erroTraducao = _('O tradutor do navegador não conseguiu traduzir {n} campos; eles continuam vazios.', { n: falhas });
+    } catch (err) {
+      ui.erroTraducao = _('O tradutor do navegador não abriu ({erro}). Os campos continuam como estavam.', { erro: (err && (err.name || err.message)) || 'erro' });
+    } finally {
+      if (tradutor) tradutor.destruir();
+      ui.traduzindo = null;
+      salvar();
+      // Os campos preenchidos aparecem de uma vez; a rolagem fica onde estava.
+      if (estado.etapa === 'conteudo') render();
+    }
   }
 
   // Bolinhas de cor de destaque: usadas na tela de aparência e nos ajustes rápidos da revisão.
@@ -1623,6 +1768,7 @@
         nome: p.nome, subtitulo: p.subtitulo, subtituloEn: p.subtituloEn, bio: p.bio, bioEn: p.bioEn, links: p.links,
         linksExtras: Array.isArray(p.linksExtras) ? p.linksExtras.filter(l => l && (l.url || l.rotulo)) : [],
         interesses: p.interesses, interessesEn: p.interessesEn, interessesEditados: p.interessesEditados,
+        enAuto: p.enAuto,
         orientacao: p.orientacao || '', orientacaoEn: p.orientacaoEn || '',
         imprensa: p.imprensa || '', imprensaEn: p.imprensaEn || '',
         bioTerceira: p.bioTerceira || '', bioTerceiraEn: p.bioTerceiraEn || '',
@@ -1892,6 +2038,7 @@
         interesses: lista(p.interesses),
         interessesEn: lista(p.interessesEn),
         interessesEditados: !!p.interessesEditados,
+        enAuto: lista(p.enAuto),
         orientacao: String(p.orientacao || ''),
         orientacaoEn: String(p.orientacaoEn || ''),
         imprensa: String(p.imprensa || ''),
@@ -2010,7 +2157,7 @@
       ${f ? `<p class="origem">${f.atualizadoEm ? _('Dados do Lattes atualizado em {data}.', { data: esc(f.atualizadoEm) }) : _('Dados do Lattes.')}
         <button type="button" class="link" data-acao="trocar-lattes">${_('Atualizar do Lattes')}</button></p>` : ''}
       ${estado.avisos.length || ingles ? `<div class="aviso">
-        ${ingles ? `<p><strong>${_('Sem tradução automática.')}</strong> ${_('Versão em inglês do site: não há tradução automática. Os campos “Em inglês” desta tela são opcionais, e o que ficar vazio aparece em português. Nas listas abaixo, o lápis (✎) de cada item abre também os campos em inglês.')}</p>` : ''}
+        ${ingles ? `<div id="aviso-en">${htmlAvisoEn()}</div>` : ''}
         ${estado.avisos.map(a => `<p>${esc(_(a))}</p>`).join('')}</div>` : ''}
 
       <section class="cartao perfil">
@@ -2023,7 +2170,7 @@
             placeholder="${esc(subPt || _('Ex.: Professora na Universidade X'))}">
           ${ingles ? `
           <label for="subtitulo-en" class="rotulo-en">${_('Em inglês')}</label>
-          <input id="subtitulo-en" data-perfil="subtituloEn" value="${esc(p.subtituloEn || '')}" lang="en"${sugestao(subEn)}
+          <input id="subtitulo-en" data-perfil="subtituloEn" value="${esc(p.subtituloEn || '')}" lang="en"${sugestao(subEn)}${marcaAuto(p, 'subtituloEn')}
             placeholder="${esc(subEn || _('Ex.: Professor at University X'))}">` : ''}
           ${(subPt && !p.subtitulo) || (ingles && subEn && !p.subtituloEn) ? `<p class="dica dica-sugestao">${_('O texto em cinza é a sugestão tirada do Lattes, e é ele que sai no site se o campo ficar vazio. Aperte Tab no campo para usá-lo e editar.')}</p>` : ''}
         </div>
@@ -2057,7 +2204,7 @@
         <h3 id="rotulo-bio-en" class="rotulo-en">${_('Em inglês')}</h3>
         <p class="dica">${_('A versão em inglês da apresentação. Se ficar vazia, o site mostra o texto em português.')}</p>
         <div id="bio-en" class="editor-bio" contenteditable="true" role="textbox" aria-multiline="true"
-          aria-labelledby="rotulo-bio-en" spellcheck="true" lang="en">${htmlEditorBio(p.bioEn)}</div>
+          aria-labelledby="rotulo-bio-en" spellcheck="true" lang="en"${marcaAuto(p, 'bioEn')}>${htmlEditorBio(p.bioEn)}</div>
         <div class="rodape-campo">
           <span id="contador-en">${_('{n} caracteres', { n: Site.textoPuro(p.bioEn || '').length })}</span>
           <span class="barra-acoes">
@@ -2073,7 +2220,7 @@
           placeholder="${esc(_('Ex.: Direito e Desenvolvimento, Regulação, Métodos empíricos'))}">
         ${ingles ? `
         <label class="rotulo-en campo-en">${_('Em inglês')}
-          <input data-perfil="interessesEn" value="${esc((p.interessesEn || []).join(', '))}" lang="en"
+          <input data-perfil="interessesEn" value="${esc((p.interessesEn || []).join(', '))}" lang="en"${marcaAuto(p, 'interessesEn')}
             placeholder="${esc(_('Ex.: Law and Development, Regulation, Empirical methods'))}"></label>` : ''}
       </section>
 
@@ -2179,11 +2326,11 @@
           <textarea data-destaque-campo="dTexto" rows="2" placeholder="${esc(_('Em uma ou duas frases: do que trata e o que mostra.'))}">${esc(c.texto)}</textarea></label>
         ${siteEmIngles() ? `
         ${livre ? `
-        <label class="campo-largo rotulo-en">${_('Título em inglês')} <input data-destaque-campo="dTituloEn" value="${esc(it.dTituloEn || '')}" lang="en"${sugestao(c.titulo)} placeholder="${esc(c.titulo)}"></label>
-        <label class="rotulo-en">${_('Tipo em inglês')} <input data-destaque-campo="categoriaEn" value="${esc(it.categoriaEn || '')}" lang="en" placeholder="${esc(_('Software, project, award…'))}"></label>
-        <label class="rotulo-en">${_('Onde, em inglês')} <input data-destaque-campo="dVeiculoEn" value="${esc(it.dVeiculoEn || '')}" lang="en"${sugestao(c.veiculo)} placeholder="${esc(c.veiculo)}"></label>` : ''}
+        <label class="campo-largo rotulo-en">${_('Título em inglês')} <input data-destaque-campo="dTituloEn" value="${esc(it.dTituloEn || '')}" lang="en"${sugestao(c.titulo)}${marcaAuto(it, 'dTituloEn')} placeholder="${esc(c.titulo)}"></label>
+        <label class="rotulo-en">${_('Tipo em inglês')} <input data-destaque-campo="categoriaEn" value="${esc(it.categoriaEn || '')}" lang="en"${marcaAuto(it, 'categoriaEn')} placeholder="${esc(_('Software, project, award…'))}"></label>
+        <label class="rotulo-en">${_('Onde, em inglês')} <input data-destaque-campo="dVeiculoEn" value="${esc(it.dVeiculoEn || '')}" lang="en"${sugestao(c.veiculo)}${marcaAuto(it, 'dVeiculoEn')} placeholder="${esc(c.veiculo)}"></label>` : ''}
         <label class="campo-largo rotulo-en">${_('Sobre, em inglês')}
-          <textarea data-destaque-campo="dTextoEn" rows="2" lang="en" placeholder="${esc(_('The same sentence in English (optional).'))}">${esc(it.dTextoEn || '')}</textarea></label>` : ''}
+          <textarea data-destaque-campo="dTextoEn" rows="2" lang="en"${marcaAuto(it, 'dTextoEn')} placeholder="${esc(_('The same sentence in English (optional).'))}">${esc(it.dTextoEn || '')}</textarea></label>` : ''}
       </li>`;
   }
 
@@ -2408,7 +2555,7 @@
       <div class="coluna-texto">
         <label for="${id}" class="texto">
           <span class="titulo">${esc(it.titulo)}</span>
-          ${siteEmIngles() && (it.tituloEn || it.detalheEn) ? `<span class="en-item" lang="en">${esc([it.tituloEn, it.detalheEn].filter(Boolean).join(' · '))}</span>` : ''}
+          ${siteEmIngles() && (it.tituloEn || it.detalheEn) ? `<span class="en-item" lang="en"${marcaAuto(it, 'tituloEn') || marcaAuto(it, 'detalheEn')}>${esc([it.tituloEn, it.detalheEn].filter(Boolean).join(' · '))}</span>` : ''}
           ${it.detalhe ? `<span class="detalhe">${esc(it.detalhe)}</span>` : ''}
           ${it.obs ? `<span class="obs">${esc(resumo('obs'))}</span>` : ''}
           ${it.descricao ? `<span class="obs">${esc(resumo('descricao'))}</span>` : ''}
@@ -2449,10 +2596,10 @@
     return `
         <div class="editor-en">
           <span>${_('Em inglês (opcional: vazio, fica em português)')}</span>
-          <textarea data-editor-campo="tituloEn" data-item="${chave}" rows="2" lang="en" aria-label="${esc(_('Texto do item em inglês'))}" placeholder="${esc(_('Texto do item em inglês'))}">${esc(it.tituloEn || '')}</textarea>
-          ${!it.integrantes ? `<input data-editor-campo="detalheEn" data-item="${chave}" value="${esc(it.detalheEn || '')}" lang="en" aria-label="${esc(_('Detalhe em inglês (instituição, papel…)'))}" placeholder="${esc(_('Detalhe em inglês (instituição, papel…)'))}">` : ''}
-          ${temDescricao ? `<textarea data-editor-campo="descricaoEn" data-item="${chave}" rows="4" lang="en" aria-label="${esc(_('Descrição em inglês'))}" placeholder="${esc(_('Descrição em inglês'))}">${esc(it.descricaoEn || '')}</textarea>` : ''}
-          ${obs ? `<textarea data-editor-campo="obsEn" data-item="${chave}" rows="${obs.linhas}" lang="en" aria-label="${esc(_(obs.en))}" placeholder="${esc(_(obs.en))}">${esc(it.obsEn || '')}</textarea>` : ''}
+          <textarea data-editor-campo="tituloEn" data-item="${chave}" rows="2" lang="en"${marcaAuto(it, 'tituloEn')} aria-label="${esc(_('Texto do item em inglês'))}" placeholder="${esc(_('Texto do item em inglês'))}">${esc(it.tituloEn || '')}</textarea>
+          ${!it.integrantes ? `<input data-editor-campo="detalheEn" data-item="${chave}" value="${esc(it.detalheEn || '')}" lang="en"${marcaAuto(it, 'detalheEn')} aria-label="${esc(_('Detalhe em inglês (instituição, papel…)'))}" placeholder="${esc(_('Detalhe em inglês (instituição, papel…)'))}">` : ''}
+          ${temDescricao ? `<textarea data-editor-campo="descricaoEn" data-item="${chave}" rows="4" lang="en"${marcaAuto(it, 'descricaoEn')} aria-label="${esc(_('Descrição em inglês'))}" placeholder="${esc(_('Descrição em inglês'))}">${esc(it.descricaoEn || '')}</textarea>` : ''}
+          ${obs ? `<textarea data-editor-campo="obsEn" data-item="${chave}" rows="${obs.linhas}" lang="en"${marcaAuto(it, 'obsEn')} aria-label="${esc(_(obs.en))}" placeholder="${esc(_(obs.en))}">${esc(it.obsEn || '')}</textarea>` : ''}
           ${regra ? `<p class="dica">${_('Se ficar vazio, o site mostra: {texto}', { texto: `<em lang="en">${esc(regra)}</em>` })}</p>` : ''}
         </div>`;
   }
@@ -2672,6 +2819,24 @@
     const secao = b.dataset.secao !== undefined ? Number(b.dataset.secao) : si;
 
     switch (b.dataset.acao) {
+      case 'sugerir-traducao':
+        sugerirTraducao();
+        break;
+      case 'parar-traducao':
+        if (ui.traduzindo) ui.traduzindo.parar = true;
+        break;
+      case 'revisar-traducoes':
+        Sugestao.revisarTudo(estado);
+        ui.recadoTraducao = '';
+        salvar();
+        render();
+        break;
+      case 'desfazer-traducoes':
+        Sugestao.desfazer(estado);
+        ui.recadoTraducao = '';
+        salvar();
+        render();
+        break;
       case 'continuar':
         if (estado.etapa === 'conteudo') irPara('revisao');
         else if (estado.etapa === 'revisao') irPara('publicar');
@@ -2786,6 +2951,7 @@
       case 'restaurar-bio-en':
         estado.perfil.bioEn = estado.perfil.bioEnOriginal;
         document.getElementById('bio-en').innerHTML = htmlEditorBio(estado.perfil.bioEn);
+        revisou(estado.perfil, 'bioEn', document.getElementById('bio-en')); // o texto do Lattes é da pessoa
         atualizarBio();
         break;
 
@@ -3095,9 +3261,14 @@
     const campoObs = app.querySelector(`[data-editor-obs="${si}:${ii}"]`);
     if (campoObs) gravarCampo(it, 'obs', campoObs.value.replace(/\s+/g, ' ').trim());
     // Os campos em inglês (tituloEn, detalheEn, descricaoEn, obsEn), quando o site sai em inglês.
+    // Um campo que era sugestão automática e foi mudado conta como revisado.
     app.querySelectorAll(`[data-editor-campo][data-item="${si}:${ii}"]`).forEach(c => {
-      it[c.dataset.editorCampo] = c.value.replace(/\s+/g, ' ').trim();
+      const campo = c.dataset.editorCampo;
+      const valor = c.value.replace(/\s+/g, ' ').trim();
+      if (valor !== (it[campo] || '')) Sugestao.revisar(it, campo);
+      it[campo] = valor;
     });
+    trocarAvisoEn();
     ui.editando = null;
     salvar();
     trocarItem(si, ii);
@@ -3248,7 +3419,11 @@
       salvar();
       return;
     }
-    if (t.classList && t.classList.contains('editor-bio')) { atualizarBio(); return; }
+    if (t.classList && t.classList.contains('editor-bio')) {
+      atualizarBio();
+      if (t.id === 'bio-en') revisou(estado.perfil, 'bioEn', t);
+      return;
+    }
     if (t.id === 'busca-conteudo') {
       ui.buscaConteudo = t.value;
       atualizarListaSecoes();
@@ -3274,6 +3449,7 @@
       const valor = /^(link|periodo|categoria|categoriaEn)$/.test(campo) ? t.value.trim() : t.value;
       if (campo === 'link') gravarCampo(estado.secoes[si].itens[ii], 'link', valor); // guarda o link do Lattes como original
       else estado.secoes[si].itens[ii][campo] = valor;
+      if (/En$/.test(campo)) revisou(estado.secoes[si].itens[ii], campo, t);
       salvar();
       if (campo === 'link') trocarItem(si, ii); // o link também aparece na lista
       return;
@@ -3281,11 +3457,13 @@
     if (t.dataset.perfil === 'interesses' || t.dataset.perfil === 'interessesEn') {
       estado.perfil[t.dataset.perfil] = t.value.split(/\s*,\s*/).map(s => s.trim()).filter(Boolean);
       if (t.dataset.perfil === 'interesses') estado.perfil.interessesEditados = true;
+      else revisou(estado.perfil, 'interessesEn', t);
       salvar();
       return;
     }
     if (t.dataset.perfil) {
       estado.perfil[t.dataset.perfil] = t.value;
+      if (t.dataset.perfil === 'subtituloEn') revisou(estado.perfil, 'subtituloEn', t);
       if (estado.etapa === 'aparencia') {
         // O nome aparece nas amostras de fonte e na prévia.
         app.querySelectorAll('.fonte-amostra').forEach(el => { el.textContent = t.value || _('Seu Nome'); });
