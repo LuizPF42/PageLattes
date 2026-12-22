@@ -221,3 +221,35 @@ test('ordem das etapas: começa pelo Lattes e, depois da busca, segue para a Apa
   assert.equal(await page.$eval('#etapas li.atual', li => li.textContent.trim()), '2Aparência');
   assert.equal(await page.$eval('#previa', f => f.contentDocument.querySelector('h1').textContent), 'Pessoa da Busca');
 });
+
+test('sugestão em cinza: Tab num campo vazio preenche com a sugestão e o próximo Tab segue', { timeout: 30000 }, async t => {
+  const page = await browser.newPage();
+  page.erros = [];
+  page.on('pageerror', e => page.erros.push(e.message));
+  t.after(async () => {
+    assert.deepEqual(page.erros, [], 'Erros JavaScript na página');
+    await page.close();
+  });
+  const s = estado();
+  s.perfil.subtitulo = '';
+  s.secoes.unshift({
+    id: 'AtuacaoProfissional', titulo: 'Atuação Profissional', tipo: 'lista',
+    itens: [{ id: 'v1', periodo: '2020 - Atual', titulo: 'Pesquisadora', detalhe: 'Universidade X, Brasil', obs: '', link: '', manter: true }],
+  });
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.goto(base, { waitUntil: 'networkidle0' });
+  await page.evaluate(v => localStorage.setItem('construtor-site:v1', JSON.stringify(v)), s);
+  await page.reload({ waitUntil: 'networkidle0' });
+
+  await page.waitForSelector('#subtitulo');
+  assert.equal(await page.$eval('#subtitulo', el => el.placeholder), 'Pesquisadora · Universidade X');
+  assert.ok(await page.$('.dica-sugestao'), 'mostra a dica sobre o Tab');
+  await page.focus('#subtitulo');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.$eval('#subtitulo', el => el.value), 'Pesquisadora · Universidade X');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'subtitulo');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('construtor-site:v1')).perfil.subtitulo === 'Pesquisadora · Universidade X');
+
+  await page.keyboard.press('Tab');
+  assert.notEqual(await page.evaluate(() => document.activeElement.id), 'subtitulo');
+});

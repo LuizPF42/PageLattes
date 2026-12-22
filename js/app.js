@@ -225,6 +225,8 @@
     'Nome': 'Name',
     'Linha abaixo do nome': 'Line below the name',
     'Ex.: Professora na Universidade X': 'E.g.: Professor at University X',
+    'O texto em cinza é a sugestão tirada do Lattes, e é ele que sai no site se o campo ficar vazio. Aperte Tab no campo para usá-lo e editar.':
+      'The gray text is the suggestion taken from Lattes, and it is what appears on the site if the field stays empty. Press Tab in the field to use it and edit.',
     'Sobre você': 'About you',
     'Este é o resumo do seu Lattes, mas aqui o texto é seu: reescreva à vontade.': 'This is the summary from your Lattes, but here the text is yours: rewrite it as you like.',
     'Conte quem você é e com o que trabalha.': 'Tell who you are and what you work on.',
@@ -670,6 +672,12 @@
     document.title = 'PageLattes · ' + _('Monte seu site pessoal');
     el.innerHTML = I18n.IDIOMAS.map(i =>
       `<button type="button" data-idioma="${i.id}" lang="${i.lang}" title="${esc(i.nome)}" aria-pressed="${I18n.idioma() === i.id}">${i.id.toUpperCase()}</button>`).join('');
+  }
+
+  // Campo vazio que mostra em cinza uma sugestão de verdade (não um exemplo): Tab copia a sugestão
+  // para o campo, para a pessoa partir dela. Veja o keydown de [data-sugestao].
+  function sugestao(texto) {
+    return texto ? ` data-sugestao="${esc(texto)}"` : '';
   }
 
   function irPara(etapa) {
@@ -1780,6 +1788,8 @@
     const p = estado.perfil;
     const f = estado.fonte;
     const ingles = siteEmIngles(); // campos em inglês ao lado dos em português
+    const subPt = Site.subtituloPadrao(estado);
+    const subEn = Site.subtituloPadrao(estado, 'en');
     const primeiraProducao = estado.secoes.findIndex(s => s.tipo === 'producao');
     return `
       ${f ? `<p class="origem">${f.atualizadoEm ? _('Dados do Lattes atualizado em {data}.', { data: esc(f.atualizadoEm) }) : _('Dados do Lattes.')}
@@ -1794,12 +1804,13 @@
           <label for="nome">${_('Nome')}</label>
           <input id="nome" data-perfil="nome" value="${esc(p.nome)}" autocomplete="name">
           <label for="subtitulo">${_('Linha abaixo do nome')}</label>
-          <input id="subtitulo" data-perfil="subtitulo" value="${esc(p.subtitulo)}"
-            placeholder="${esc(Site.subtituloPadrao(estado) || _('Ex.: Professora na Universidade X'))}">
+          <input id="subtitulo" data-perfil="subtitulo" value="${esc(p.subtitulo)}"${sugestao(subPt)}
+            placeholder="${esc(subPt || _('Ex.: Professora na Universidade X'))}">
           ${ingles ? `
           <label for="subtitulo-en" class="rotulo-en">${_('Em inglês')}</label>
-          <input id="subtitulo-en" data-perfil="subtituloEn" value="${esc(p.subtituloEn || '')}" lang="en"
-            placeholder="${esc(Site.subtituloPadrao(estado, 'en') || _('Ex.: Professor at University X'))}">` : ''}
+          <input id="subtitulo-en" data-perfil="subtituloEn" value="${esc(p.subtituloEn || '')}" lang="en"${sugestao(subEn)}
+            placeholder="${esc(subEn || _('Ex.: Professor at University X'))}">` : ''}
+          ${(subPt && !p.subtitulo) || (ingles && subEn && !p.subtituloEn) ? `<p class="dica dica-sugestao">${_('O texto em cinza é a sugestão tirada do Lattes, e é ele que sai no site se o campo ficar vazio. Aperte Tab no campo para usá-lo e editar.')}</p>` : ''}
         </div>
       </section>
 
@@ -1928,9 +1939,9 @@
           <textarea data-destaque-campo="dTexto" rows="2" placeholder="${esc(_('Em uma ou duas frases: do que trata e o que mostra.'))}">${esc(c.texto)}</textarea></label>
         ${siteEmIngles() ? `
         ${livre ? `
-        <label class="campo-largo rotulo-en">${_('Título em inglês')} <input data-destaque-campo="dTituloEn" value="${esc(it.dTituloEn || '')}" lang="en" placeholder="${esc(c.titulo)}"></label>
+        <label class="campo-largo rotulo-en">${_('Título em inglês')} <input data-destaque-campo="dTituloEn" value="${esc(it.dTituloEn || '')}" lang="en"${sugestao(c.titulo)} placeholder="${esc(c.titulo)}"></label>
         <label class="rotulo-en">${_('Tipo em inglês')} <input data-destaque-campo="categoriaEn" value="${esc(it.categoriaEn || '')}" lang="en" placeholder="${esc(_('Software, project, award…'))}"></label>
-        <label class="rotulo-en">${_('Onde, em inglês')} <input data-destaque-campo="dVeiculoEn" value="${esc(it.dVeiculoEn || '')}" lang="en" placeholder="${esc(c.veiculo)}"></label>` : ''}
+        <label class="rotulo-en">${_('Onde, em inglês')} <input data-destaque-campo="dVeiculoEn" value="${esc(it.dVeiculoEn || '')}" lang="en"${sugestao(c.veiculo)} placeholder="${esc(c.veiculo)}"></label>` : ''}
         <label class="campo-largo rotulo-en">${_('Sobre, em inglês')}
           <textarea data-destaque-campo="dTextoEn" rows="2" lang="en" placeholder="${esc(_('The same sentence in English (optional).'))}">${esc(it.dTextoEn || '')}</textarea></label>` : ''}
       </li>`;
@@ -2507,6 +2518,18 @@
     if (e.target.id !== 'buscar-lattes') return;
     e.preventDefault();
     if (!ui.buscando) buscarLattes(e.target.elements.lattes.value);
+  });
+
+  // Tab num campo vazio com sugestão em cinza: preenche com a sugestão e deixa o cursor no fim. O
+  // próximo Tab segue para o campo seguinte, como de costume.
+  app.addEventListener('keydown', e => {
+    const t = e.target;
+    if (e.key !== 'Tab' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!t.dataset || t.dataset.sugestao === undefined || t.value !== '') return;
+    e.preventDefault();
+    t.value = t.dataset.sugestao;
+    t.setSelectionRange(t.value.length, t.value.length);
+    t.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
   app.addEventListener('keydown', e => {
