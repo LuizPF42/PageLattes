@@ -1,6 +1,10 @@
 const UPSTREAM = 'https://busca-cv-lattes-api.cnpq.br/busca-textual-api/v1/busca-curriculo/cv/';
 const USER_AGENT = 'PageLattes/1.0 (+https://github.com/LuizPF42/PageLattes)';
-const SECTIONS = new Set(['dados-gerais', 'formacao', 'producoes', 'orientacoes', 'bancas', 'eventos']);
+// Mesmas partes de PARTES em js/lattes-xml.js. Desde dezembro de 2026 a API não tem mais "dados-gerais".
+const SECTIONS = new Set([
+  'formacao', 'atuacoes', 'areas-atuacao', 'idiomas', 'premios-titulos',
+  'producoes', 'orientacoes', 'bancas', 'eventos',
+]);
 
 function allowedOrigins(env) {
   return String(env.ALLOWED_ORIGINS || '')

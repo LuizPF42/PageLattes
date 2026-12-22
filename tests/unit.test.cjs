@@ -92,7 +92,7 @@ function fetchCurriculoFalso(chamadas, falharProxy = false) {
       }), { status: 200 });
     }
     if (url.includes('/secao.xml?secao=dados-gerais')) {
-      return new Response('<DADOS-GERAIS NOME-COMPLETO="Pessoa Proxy" NOME-EM-CITACOES-BIBLIOGRAFICAS="PESSOA, P."/>', { status: 200 });
+      return new Response(null, { status: 400 });
     }
     return new Response(null, { status: 204 });
   };
@@ -146,4 +146,37 @@ test('busca Lattes: informa limite de requisições sem cair no acesso direto', 
   );
   assert.equal(chamadas.length, 1);
   assert.ok(chamadas[0].startsWith('https://proxy.example/'));
+});
+
+test('busca Lattes: não pede mais a parte dados-gerais, que a API deixou de servir', async () => {
+  const chamadas = [];
+  await LattesXml.buscar('1234567890123456', {
+    proxy: '',
+    fetch: fetchCurriculoFalso(chamadas),
+    lerXml: () => ({}),
+  });
+  assert.ok(!chamadas.some(url => url.includes('secao=dados-gerais')));
+  for (const parte of ['formacao', 'atuacoes', 'areas-atuacao', 'idiomas', 'premios-titulos', 'producoes']) {
+    assert.ok(chamadas.some(url => url.endsWith('secao=' + parte)), parte);
+  }
+});
+
+test('busca Lattes: monta DADOS-GERAIS com o JSON da estrutura e as partes gerais dentro', () => {
+  const xml = LattesXml.montar('1234567890123456', '19122026', {
+    'NOME-COMPLETO': 'Ana "Teste" & Silva',
+    'NOME-EM-CITACOES-BIBLIOGRAFICAS': 'SILVA, A.;SILVA, Ana',
+    'ORCID-ID': 'https://orcid.org/0000-0000-0000-0000',
+    'RESUMO-CV': { 'TEXTO-RESUMO-CV-RH': 'Linha 1\nLinha 2 <b>' },
+    'OUTRAS-INFORMACOES-RELEVANTES': 'Outra coisa',
+    'chave estranha': 'ignorada',
+  }, ['<?xml version="1.0"?><IDIOMAS><IDIOMA IDIOMA="EN"/></IDIOMAS>'], ['<producoes><ARTIGO-PUBLICADO/></producoes>']);
+  assert.match(xml, /^<CURRICULO-VITAE NUMERO-IDENTIFICADOR="1234567890123456" DATA-ATUALIZACAO="19122026">/);
+  assert.match(xml, /<DADOS-GERAIS NOME-COMPLETO="Ana &quot;Teste&quot; &amp; Silva" NOME-EM-CITACOES-BIBLIOGRAFICAS="SILVA, A.;SILVA, Ana" ORCID-ID="https:\/\/orcid.org\/0000-0000-0000-0000">/);
+  assert.match(xml, /<RESUMO-CV TEXTO-RESUMO-CV-RH="Linha 1&#10;Linha 2 &lt;b&gt;"\/>/);
+  assert.match(xml, /<OUTRAS-INFORMACOES-RELEVANTES OUTRAS-INFORMACOES-RELEVANTES="Outra coisa"\/>/);
+  assert.ok(!xml.includes('estranha'));
+  assert.ok(!xml.includes('<?xml'));
+  const fimDg = xml.indexOf('</DADOS-GERAIS>');
+  assert.ok(xml.indexOf('<IDIOMAS>') < fimDg, 'idiomas dentro de DADOS-GERAIS');
+  assert.ok(xml.indexOf('<producoes>') > fimDg, 'produções fora de DADOS-GERAIS');
 });
