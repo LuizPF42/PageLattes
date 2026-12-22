@@ -193,6 +193,14 @@ async function main() {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'pagelattes-'));
   const browser = await puppeteer.launch({ executablePath: NAVEGADOR, headless: true, args: ['--hide-scrollbars', '--lang=pt-BR'] });
   const page = await browser.newPage();
+  // O tradutor do navegador (Translator API) depende da versão do Chrome e do modelo baixado. Para
+  // os prints saírem iguais em qualquer máquina, ele entra como "disponível"; nenhum print traduz nada.
+  await page.evaluateOnNewDocument(() => {
+    window.Translator = class {
+      static async availability() { return 'available'; }
+      static async create() { throw new Error('Os prints não traduzem.'); }
+    };
+  });
   const cdp = await page.createCDPSession();
   const janela = (w, h, escala) => page.setViewport({ width: w, height: h, deviceScaleFactor: escala || 1 });
   await janela(LARGURA, ALTURA);
@@ -204,11 +212,22 @@ async function main() {
   // modo 'inteira': a página é mais alta que a janela; estica a janela para caber tudo de uma vez
   // (um print de página inteira desenharia a barra fixa no meio da imagem).
   // modo 'alta': uma janela mais alta que a padrão, para caber um trecho maior da tela.
+  // modo 'primeiro': como 'inteira', mas só até o fim do primeiro cartão, sem a barra fixa.
   const print = async (nome, modo) => {
     const opcoes = { path: path.join(PASTA, nome + '.png') };
     if (modo === 'cartao') {
       const fundo = await page.evaluate(() => Math.ceil(Math.max(...Array.from(document.querySelectorAll('#app > *'), e => e.getBoundingClientRect().bottom))) + 24);
       opcoes.clip = { x: 0, y: 0, width: LARGURA, height: Math.min(ALTURA, fundo) };
+    } else if (modo === 'primeiro') {
+      const fundo = await page.evaluate(() => {
+        const barra = document.querySelector('.barra');
+        if (barra) barra.style.visibility = 'hidden';
+        window.scrollTo(0, 0);
+        return Math.ceil(document.querySelector('#app .cartao').getBoundingClientRect().bottom) + 8;
+      });
+      await janela(LARGURA, Math.max(ALTURA, fundo));
+      await pausa(300);
+      opcoes.clip = { x: 0, y: 0, width: LARGURA, height: fundo };
     } else if (modo === 'inteira') {
       const altura = await page.evaluate(() => document.documentElement.scrollHeight);
       await janela(LARGURA, Math.min(1800, altura));
@@ -218,7 +237,8 @@ async function main() {
       await pausa(300);
     }
     await page.screenshot(opcoes);
-    if (modo === 'inteira' || modo === 'alta') { await janela(LARGURA, ALTURA); await pausa(200); }
+    if (modo === 'primeiro') await page.evaluate(() => { const barra = document.querySelector('.barra'); if (barra) barra.style.visibility = ''; });
+    if (modo === 'inteira' || modo === 'alta' || modo === 'primeiro') { await janela(LARGURA, ALTURA); await pausa(200); }
     console.log('✓', nome + '.png');
   };
   // Vai para uma etapa pelo cabeçalho (se já estiver nela, não há botão: segue).
@@ -313,7 +333,8 @@ async function main() {
   await page.click('[data-acao="sem-lattes"]'); // libera a etapa de publicar, para o guia da primeira vez
   await page.waitForSelector('#app .cartao');
   await ir('publicar');
-  await print('publicar', 'inteira');
+  await print('publicar', 'primeiro'); // o passo a passo
+  await printElemento('.divulgacao-pos', 'divulgar'); // depois de publicar: endereços, onde divulgar e QR Code
   await ir('atualizar');
   await print('atualizar', 'cartao');
 
@@ -362,9 +383,11 @@ async function main() {
 
   await ir('conteudo');
   await page.waitForSelector('#bio-en');
+  // As observações da atuação não têm versão em inglês: o aviso oferece sugerir a tradução.
+  await page.waitForSelector('[data-acao="sugerir-traducao"]');
   // Fica só o aviso do idioma; o de "site reaberto" é da reabertura.
   await page.evaluate(() => {
-    document.querySelectorAll('.aviso p').forEach(p => { if (!/tradução automática/.test(p.textContent)) p.remove(); });
+    document.querySelectorAll('.aviso > p').forEach(p => p.remove());
     window.scrollTo(0, document.querySelector('.aviso').getBoundingClientRect().top + window.scrollY - 16);
   });
   await pausa(200);

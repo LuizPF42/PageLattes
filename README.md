@@ -99,6 +99,10 @@ Baixe o arquivo `index.html` e siga o passo a passo na tela: criar a conta, cria
 
 ![Etapa Publicar: o passo a passo para colocar o site no GitHub](prints/publicar.png)
 
+Depois de publicar, a mesma tela ajuda a divulgar: os endereços prontos para copiar, onde vale colocá-los (Lattes, ORCID, Google Acadêmico, assinatura de e-mail) e um QR Code para slides e pôsteres.
+
+![O cartão Divulgue seu novo site: endereços para copiar, lista de onde colocar o endereço e o QR Code](prints/divulgar.png)
+
 ## Por que usar o Lattes?
 
 O Lattes é uma fonte incomumente boa de registros. Quase toda pessoa que pesquisa no Brasil mantém o seu, ele é a referência para agências de fomento, concursos e programas de pós-graduação, e por isso costuma ser preenchido com cuidado. É um ativo da pesquisa e da academia brasileiras.
@@ -115,7 +119,7 @@ O site é um arquivo só, e esse arquivo guarda as suas escolhas: cores, textos,
 - **Quer trocar a cor, mexer no texto ou tirar um item?** No mesmo navegador, está tudo salvo: abra o construtor, ajuste e baixe o `index.html` de novo. Em outro computador, comece pela etapa **0 Atualizar** e traga o `index.html` que está publicado no seu GitHub.
 - **Para colocar no ar**, envie o arquivo novo pela mesma página do GitHub. Como o nome é o mesmo, ele entra no lugar do antigo.
 
-![Etapa 0, Atualizar: traga o index.html publicado e continue de onde parou](prints/atualizar.png)
+![Etapa 0, Atualizar: carregue o site publicado pelo endereço, ou traga o index.html, e continue de onde parou](prints/atualizar.png)
 
 ## Currículo em inglês
 
@@ -130,7 +134,7 @@ O PageLattes **não traduz sozinho**. Tradutor nenhum acerta nomes de curso, de 
 - **O que ficar vazio aparece em português.** As produções e as orientações não mudam de idioma: são registros, e ficam como foram publicados.
 - **No Chrome e no Edge, dá para pedir uma sugestão.** Esses navegadores trazem um tradutor próprio, que roda no seu computador (o texto não sai dele). Na etapa Conteúdo, o botão "Sugerir tradução" preenche os campos em inglês que estão vazios e que sem tradução sairiam em português. Cada campo preenchido assim fica com fundo amarelo até você editá-lo ou dá-lo por revisado, e dá para apagar de uma vez tudo o que ainda não foi revisado. No Firefox e no Safari o botão não aparece.
 
-![Etapa Conteúdo com os campos "Em inglês" ao lado dos campos em português](prints/conteudo-ingles.png)
+![Etapa Conteúdo com os campos "Em inglês" ao lado dos campos em português e, no aviso, o botão "Sugerir tradução"](prints/conteudo-ingles.png)
 
 ![O lápis de um item da formação: o texto em português, os campos em inglês e a dica do que o site mostraria sem eles](prints/item-ingles.png)
 
