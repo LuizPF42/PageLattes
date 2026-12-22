@@ -63,6 +63,16 @@ traduz.
   `Site.itemNoIdioma` aplica, item a item, o que a pessoa escreveu, depois as regras, depois o
   português. As produções e as orientações não mudam de idioma: são registros.
 
+## Sugestão com o tradutor do navegador (2026-12)
+
+O preenchimento em lote dos campos `*En` voltou, em `js/sugestao.js`, com outro motor: a Translator
+API que o Chrome e o Edge trazem (modelo do navegador, rodando no aparelho; nada é baixado do
+projeto). A proteção de siglas, nomes de instituição e links desta pasta foi para lá. É sugestão,
+sob pedido e sob revisão: só campos vazios, só o que sairia em português, cada um marcado até ser
+editado. Sem a API (Firefox, Safari), nada muda. Num teste com o Chrome 159, uma apresentação de dois
+parágrafos, a linha abaixo do nome, os interesses, um destaque, um projeto e um vínculo saíram em
+cerca de 10 s, com o download do pacote de idioma; depois, em menos de 1 s.
+
 O que continua estacionado é só o motor. Se algum dia o modelo voltar, o encanamento já existe:
 basta preencher os campos `*En` em lote, sob revisão de quem publica. Sobre usar uma API em vez
 do modelo local, o que foi levantado: o volume é irrisório (5 a 15 mil caracteres por pessoa, um

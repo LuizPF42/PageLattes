@@ -180,3 +180,106 @@ test('busca Lattes: monta DADOS-GERAIS com o JSON da estrutura e as partes gerai
   assert.ok(xml.indexOf('<IDIOMAS>') < fimDg, 'idiomas dentro de DADOS-GERAIS');
   assert.ok(xml.indexOf('<producoes>') > fimDg, 'produções fora de DADOS-GERAIS');
 });
+
+// ---------- sugestão de tradução (js/sugestao.js), com um tradutor de mentira ----------
+
+const Sugestao = require('../js/sugestao.js');
+
+// "Traduz" trocando algumas palavras e marca o resto, para ver o que chegou ao tradutor.
+const traducaoFalsa = texto => Promise.resolve(String(texto)
+  .replace(/Pesquisa empírica/g, 'Empirical research').replace(/Professora na/g, 'Professor at')
+  .replace(/coordena o/g, 'coordinates').replace(/Regulação/g, 'Regulation').replace(/Projeto sobre/g, 'Project on'));
+
+function estadoIngles() {
+  const e = estado();
+  e.aparencia.idioma = 'ambos';
+  e.perfil.subtitulo = 'Professora na FGV';
+  e.perfil.bio = 'Professora na Fundação Getulio Vargas e coordena o [LabDados](https://labdados.org).\n\nPesquisa empírica.';
+  e.perfil.interesses = ['Regulação', 'Pesquisa empírica'];
+  e.secoes.push({
+    id: 'FormacaoAcademicaTitulacao', titulo: 'Formação acadêmica/titulação', tipo: 'lista',
+    itens: [{ id: 'f1', periodo: '2015 - 2019', titulo: 'Doutorado em Direito', detalhe: 'Universidade de São Paulo, USP, Brasil', manter: true }],
+  }, {
+    id: 'ProjetosPesquisa', titulo: 'Projetos de pesquisa', tipo: 'lista',
+    itens: [{ id: 'p1', periodo: '2020 - Atual', titulo: 'Projeto sobre cortes', detalhe: 'Coordenador', integrantes: 'A - Coordenador', descricao: 'Projeto sobre cortes estaduais.', manter: true },
+      { id: 'p2', periodo: '2010', titulo: 'Projeto fora do site', descricao: 'Nada.', manter: false }],
+  }, {
+    id: 'OrientacoesConcluidas', titulo: 'Orientações concluídas', tipo: 'lista',
+    itens: [{ id: 'o1', periodo: '2022', titulo: 'Título de tese', manter: true }],
+  });
+  return e;
+}
+
+test('sugestão: lista só os campos em inglês vazios que sem tradução sairiam em português', () => {
+  const e = estadoIngles();
+  e.perfil.interessesEn = ['Already written'];
+  const lista = Sugestao.pendencias(e, Site);
+  const nomes = lista.map(p => (p.onde === 'perfil' ? 'perfil' : e.secoes[p.onde[0]].itens[p.onde[1]].id) + '.' + p.campo);
+  assert.ok(nomes.includes('perfil.bioEn'));
+  assert.ok(nomes.includes('perfil.subtituloEn'));
+  assert.ok(!nomes.includes('perfil.interessesEn'), 'campo já escrito fica como está');
+  assert.ok(!nomes.some(n => n.startsWith('f1.')), 'grau e instituição conhecidos ficam com as regras');
+  assert.ok(nomes.includes('p1.tituloEn') && nomes.includes('p1.descricaoEn'));
+  assert.ok(!nomes.includes('p1.detalheEn'), 'projeto com integrantes não tem detalhe em inglês');
+  assert.ok(!nomes.some(n => n.startsWith('p2.')), 'item fora do site não é traduzido');
+  assert.ok(!nomes.some(n => n.startsWith('o1.')), 'orientação é registro');
+  assert.ok(!nomes.some(n => n.startsWith('a2.')), 'produção é registro');
+  assert.ok(nomes.includes('a1.dTextoEn') === false, 'destaque sem frase não tem o que traduzir');
+  assert.ok(Sugestao.pendencias(e, Site, (si, ii) => e.secoes[si].itens[ii].id === 'p1').every(p => p.onde === 'perfil' || e.secoes[p.onde[0]].itens[p.onde[1]].id !== 'p1'));
+});
+
+test('sugestão: protege siglas e instituições conhecidas, mantém links e quebras de linha', async () => {
+  const e = estadoIngles();
+  const bio = Sugestao.pendencias(e, Site).find(p => p.campo === 'bioEn');
+  const pedidos = [];
+  const en = await Sugestao.traduzirPendencia(bio, t => { pedidos.push(t); return traducaoFalsa(t); });
+  assert.equal(en, 'Professor at the Getulio Vargas Foundation e coordinates [LabDados](https://labdados.org).\n\nEmpirical research.');
+  assert.ok(!pedidos.some(t => /Fundação|LabDados/.test(t)), 'nomes saem como marcadores: ' + pedidos.join(' | '));
+
+  // Tradutor que perde o marcador: refaz sem proteção, em vez de sumir com o nome.
+  const perde = t => Promise.resolve(String(t).replace(/7\d{4}/g, 'X'));
+  assert.equal(await Sugestao.traduzirTexto('Na FGV.', perde), 'Na FGV.');
+
+  // Título todo em maiúsculas: as palavras não viram siglas.
+  assert.equal(Sugestao.proteger('ESTUDO SOBRE A REGULAÇÃO DO SETOR').nomes.length, 0);
+});
+
+test('sugestão: aplica só em campo vazio, marca, conta, revisa e desfaz', async () => {
+  const e = estadoIngles();
+  const lista = Sugestao.pendencias(e, Site);
+  for (const p of lista) Sugestao.aplicar(e, p, await Sugestao.traduzirPendencia(p, traducaoFalsa));
+  assert.deepEqual(e.perfil.interessesEn, ['Regulation', 'Empirical research']);
+  assert.equal(Sugestao.contar(e), lista.length);
+  assert.equal(Sugestao.pendencias(e, Site).length, 0);
+
+  // A pessoa escreveu antes de a sugestão chegar: o que ela escreveu fica.
+  const p1 = e.secoes.find(s => s.id === 'ProjetosPesquisa').itens[0];
+  assert.equal(Sugestao.aplicar(e, lista.find(p => p.campo === 'tituloEn'), 'outra coisa'), false);
+
+  assert.ok(Sugestao.revisar(p1, 'descricaoEn'));
+  assert.equal(Sugestao.contar(e), lista.length - 1);
+  Sugestao.desfazer(e);
+  assert.equal(p1.descricaoEn, 'Project on cortes estaduais.', 'o revisado fica');
+  assert.equal(p1.tituloEn, '', 'o não revisado sai');
+  assert.equal(e.perfil.bioEn, '');
+  assert.deepEqual(e.perfil.interessesEn, []);
+  assert.equal(Sugestao.contar(e), 0);
+
+  // O site em inglês usa a sugestão como se a pessoa a tivesse escrito.
+  const d = Site.dados(Object.assign(e, { perfil: Object.assign(e.perfil, { bioEn: 'Hello.' }) }), 'en');
+  assert.match(JSON.stringify(d), /Hello\./);
+});
+
+test('sugestão: arruma o que o tradutor real deixa (inicial minúscula, contração antes de nome, termos sem contexto)', async () => {
+  // Tradutor que devolve tudo minúsculo e não traduz a contração antes do marcador.
+  const minusculo = t => Promise.resolve(String(t).replace(/^Mostra/, 'shows').replace(/^Gargalos/, 'bottlenecks'));
+  assert.equal(await Sugestao.traduzirTexto('Mostra que sim.', minusculo), 'Shows que sim.');
+  assert.equal(await Sugestao.traduzirTexto('Gargalos no Tribunal de Justiça de São Paulo', minusculo), 'Bottlenecks in the Court of Justice of São Paulo');
+  // Os interesses vão juntos; se a lista voltar com outro tamanho, um a um.
+  const pedidos = [];
+  const junta = t => { pedidos.push(t); return Promise.resolve(t === 'Processo civil, Jurimetria' ? 'Civil procedure, Jurimetrics' : t); };
+  assert.deepEqual(await Sugestao.traduzirPendencia({ tipo: 'termos', origem: ['Processo civil', 'Jurimetria'] }, junta), ['Civil procedure', 'Jurimetrics']);
+  assert.equal(pedidos.length, 1);
+  const quebra = t => Promise.resolve(t.includes(',') ? 'uma coisa só' : 'x ' + t);
+  assert.deepEqual(await Sugestao.traduzirPendencia({ tipo: 'termos', origem: ['A', 'B'] }, quebra), ['X A', 'X B']);
+});

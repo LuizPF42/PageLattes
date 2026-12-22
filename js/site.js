@@ -264,7 +264,7 @@
   // `idioma` "en" usa o que a pessoa escreveu em inglês (bioEn, subtituloEn, interessesEn e os campos
   // *En de cada item, ver itemNoIdioma); o que estiver vazio cai nas regras de ingles.js (grau da
   // formação, país, nome de instituição) e, sem regra, fica em português, para o site nunca ter buraco.
-  // Não há tradução automática de texto em nenhum ponto.
+  // Aqui não se traduz texto: a sugestão de js/sugestao.js, quando a pessoa a pede, já chega nos campos *En.
   function dados(estado, idioma = 'pt') {
     const p = estado.perfil;
     const en = idioma === 'en';
