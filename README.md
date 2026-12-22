@@ -9,7 +9,30 @@
 </div>
 
 > [!WARNING]
-> **A busca do currículo é experimental.** O Currículo Lattes mudou completamente em 2026 (veja o [novo formato](https://busca-cv-lattes.cnpq.br/curriculo/1096752907228813)) e o PageLattes busca o currículo pela API interna que alimenta essa página nova. O CNPq passou a recusar pedidos feitos diretamente pelo GitHub Pages; por isso o projeto inclui um proxy opcional em `cloudflare-worker/`. A API não é pública nem documentada e pode mudar ou parar de funcionar sem aviso. Se a busca falhar, use o currículo em XML baixado da Plataforma Lattes.
+> **A busca do currículo é experimental.** O Currículo Lattes mudou completamente em 2026 (veja o [novo formato](https://busca-cv-lattes.cnpq.br/curriculo/1096752907228813)) e o PageLattes busca o currículo pela API interna que alimenta essa página nova. O CNPq passou a recusar pedidos feitos diretamente pelo GitHub Pages; por isso a busca passa por um proxy na Cloudflare, explicado logo abaixo. A API não é pública nem documentada e pode mudar ou parar de funcionar sem aviso. Se a busca falhar, use o currículo em XML baixado da Plataforma Lattes.
+
+<details>
+<summary><strong>Como a busca chega ao CNPq: o proxy, em detalhe</strong></summary>
+
+O CNPq passou a recusar, no navegador, os pedidos à API vindos do endereço do PageLattes (`luizpf42.github.io`). Para a busca continuar funcionando, ela passa por um intermediário publicado na Cloudflare, cujo código está em [`cloudflare-worker/`](cloudflare-worker/).
+
+**O caminho de uma busca**
+
+1. O construtor, no seu navegador, pede ao proxy cada parte do currículo: são 10 pedidos por busca. O navegador informa que os pedidos vêm de `luizpf42.github.io`.
+2. O proxy só atende se o pedido vier desse endereço, for de leitura (`GET`), trouxer um ID Lattes de 16 dígitos e pedir uma das partes que o construtor usa. Cada IP pode fazer até 50 pedidos por minuto, cerca de 5 currículos.
+3. O proxy repete o pedido à API do CNPq e devolve a resposta ao navegador. Ele não grava currículos e não guarda cópias.
+
+**O que o CNPq vê**
+
+- Os pedidos saem dos servidores da Cloudflare, não do computador de quem usa o site.
+- Cada pedido se identifica no cabeçalho `User-Agent` como `PageLattes/1.0 (+https://github.com/LuizPF42/PageLattes)`. O proxy não esconde que é o PageLattes: o CNPq pode reconhecer esses pedidos e, se quiser, bloqueá-los.
+- O proxy não repassa ao CNPq os cookies, o IP de quem usa o site nem o endereço `luizpf42.github.io`.
+
+**O que isso significa**
+
+O proxy não se passa por outra coisa, mas contorna uma restrição que o CNPq aplicou ao endereço do site: o controle de origem (CORS) só vale dentro do navegador, e o proxy fica fora dele. A favor desse uso: o proxy só lê dados que já são públicos, se identifica, tem limite de volume e não guarda nada. Contra: a API é interna e não documentada, e o bloqueio pode ter sido intencional. A importação do currículo em XML, baixado na Plataforma Lattes, não depende nem da API nem do proxy.
+
+</details>
 
 O GitHub, o site onde programadores guardam código, também hospeda páginas pessoais de graça: quem tem uma conta lá pode ter um site no endereço `seu-usuario.github.io`. O PageLattes transforma o seu Currículo Lattes em um arquivo único, pronto para ser colocado nesse lugar, e te orienta passo a passo até o site estar no ar.
 
@@ -48,7 +71,7 @@ Abra [luizpf42.github.io/PageLattes](https://luizpf42.github.io/PageLattes/) e s
 
 Cole o endereço do seu currículo (por exemplo, `lattes.cnpq.br/1234567890123456`) ou só o ID e clique em **Buscar currículo**. O construtor busca a parte pública do currículo pelo navegador, diretamente na Plataforma Lattes ou pelo proxy configurado. Também serve o currículo em XML que você baixa na própria Plataforma Lattes.
 
-> **Atenção: a busca é experimental.** Ela usa a API interna que alimenta a página nova do Lattes. Como o CNPq bloqueia a origem do GitHub Pages, o endereço de um proxy Cloudflare pode ser configurado em `js/lattes-xml.js`; veja `cloudflare-worker/README.md`. Sem proxy, o PageLattes tenta o acesso direto e oferece a importação do XML quando ele falha. A API pode mudar ou deixar de aceitar pedidos sem aviso.
+> **Atenção: a busca é experimental.** Ela usa a API interna que alimenta a página nova do Lattes. Como o CNPq bloqueia a origem do GitHub Pages, a busca passa por um proxy na Cloudflare, explicado no início desta página; o endereço dele fica em `js/lattes-xml.js`, e `cloudflare-worker/README.md` explica como publicá-lo. Se o proxy falhar, o PageLattes tenta o acesso direto e, se também falhar, oferece a importação do XML. A API pode mudar ou deixar de aceitar pedidos sem aviso.
 
 ![Etapa Lattes: o campo para o endereço ou o ID do currículo](prints/lattes.png)
 
