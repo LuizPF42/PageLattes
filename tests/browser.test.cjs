@@ -253,3 +253,212 @@ test('sugestão em cinza: Tab num campo vazio preenche com a sugestão e o próx
   await page.keyboard.press('Tab');
   assert.notEqual(await page.evaluate(() => document.activeElement.id), 'subtitulo');
 });
+
+test('etapa 0: carrega site publicado direto pelo usuário do GitHub', { timeout: 30000 }, async t => {
+  const page = await browser.newPage();
+  page.erros = [];
+  page.on('pageerror', e => page.erros.push(e.message));
+  t.after(async () => {
+    assert.deepEqual(page.erros, [], 'Erros JavaScript na página');
+    await page.close();
+  });
+  await page.setViewport({ width: 1280, height: 900 });
+  const salvo = estado();
+  salvo.perfil.nome = 'Pessoa Remota';
+  salvo.fonte = null;
+  const htmlRemoto = `<!doctype html><html><body><script type="application/json" id="dados-do-construtor">${JSON.stringify({
+    construtor: 'site-pessoal', versao: 2, aparencia: salvo.aparencia, fonte: null,
+    perfil: salvo.perfil, publicacao: { usuario: 'pessoa-remota' }, secoes: salvo.secoes, ocultos: [], edicoesOcultas: {},
+  })}</script></body></html>`;
+
+  await page.setRequestInterception(true);
+  page.on('request', req => {
+    if (req.url() === 'https://pessoa-remota.github.io/') {
+      return req.respond({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'text/html; charset=utf-8', body: htmlRemoto });
+    }
+    return req.continue();
+  });
+
+  await page.goto(base, { waitUntil: 'networkidle0' });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: 'networkidle0' });
+  await page.click('[data-ir="atualizar"]');
+  await page.waitForSelector('#url-site-publicado');
+  await page.type('#url-site-publicado', 'pessoa-remota');
+  await page.click('#buscar-site-publicado button[type="submit"]');
+  await page.waitForSelector('#nome');
+  assert.equal(await page.$eval('#nome', el => el.value), 'Pessoa Remota');
+});
+
+test('etapa 1: importa arquivo .zip do Lattes com resumo em inglês e HOME-PAGE-DO-TRABALHO', { timeout: 30000 }, async t => {
+  const page = await browser.newPage();
+  page.erros = [];
+  page.on('pageerror', e => page.erros.push(e.message));
+  t.after(async () => {
+    assert.deepEqual(page.erros, [], 'Erros JavaScript na página');
+    await page.close();
+  });
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+    <CURRICULO-VITAE NUMERO-IDENTIFICADOR="1234567890123456" DATA-ATUALIZACAO="20122026">
+      <DADOS-GERAIS NOME-COMPLETO="Ana Do Zip" NOME-EM-CITACOES-BIBLIOGRAFICAS="ZIP, A.">
+        <RESUMO-CV TEXTO-RESUMO-CV-RH="Possui graduação em Direito." TEXTO-RESUMO-CV-RH-EN="Researcher in Law."/>
+      </DADOS-GERAIS>
+      <PRODUCAO-BIBLIOGRAFICA>
+        <ARTIGOS-PUBLICADOS>
+          <ARTIGO-PUBLICADO SEQUENCIA-PRODUCAO="1">
+            <DADOS-BASICOS-DO-ARTIGO TITULO-DO-ARTIGO="Artigo Aberto" ANO-DO-ARTIGO="2025" HOME-PAGE-DO-TRABALHO="[https://aberto.example/1]"/>
+            <DETALHAMENTO-DO-ARTIGO TITULO-DO-PERIODICO-OU-REVISTA="Revista Aberta" VOLUME="12" FASCICULO="3" PAGINA-INICIAL="10" PAGINA-FINAL="25"/>
+            <AUTORES NOME-COMPLETO-DO-AUTOR="Ana Do Zip" NOME-PARA-CITACAO="ZIP, A." ORDEM-DE-AUTORIA="1"/>
+          </ARTIGO-PUBLICADO>
+          <ARTIGO-PUBLICADO SEQUENCIA-PRODUCAO="2">
+            <DADOS-BASICOS-DO-ARTIGO TITULO-DO-ARTIGO="Artigo com DOI" ANO-DO-ARTIGO="2026" DOI="10.1000/xyz" HOME-PAGE-DO-TRABALHO="https://outro.example"/>
+            <DETALHAMENTO-DO-ARTIGO TITULO-DO-PERIODICO-OU-REVISTA="Revista Aberta"/>
+            <AUTORES NOME-COMPLETO-DO-AUTOR="Ana Do Zip" NOME-PARA-CITACAO="ZIP, A." ORDEM-DE-AUTORIA="1"/>
+          </ARTIGO-PUBLICADO>
+        </ARTIGOS-PUBLICADOS>
+        <LIVROS-E-CAPITULOS>
+          <LIVROS-PUBLICADOS-OU-ORGANIZADOS>
+            <LIVRO-PUBLICADO-OU-ORGANIZADO SEQUENCIA-PRODUCAO="3">
+              <DADOS-BASICOS-DO-LIVRO TIPO="LIVRO_ORGANIZADO" TITULO-DO-LIVRO="Coletânea Teste" ANO="2024"/>
+              <DETALHAMENTO-DO-LIVRO NOME-DA-EDITORA="Editora X" CIDADE-DA-EDITORA="São Paulo"/>
+              <AUTORES NOME-COMPLETO-DO-AUTOR="Ana Do Zip" NOME-PARA-CITACAO="ZIP, A." ORDEM-DE-AUTORIA="1"/>
+            </LIVRO-PUBLICADO-OU-ORGANIZADO>
+          </LIVROS-PUBLICADOS-OU-ORGANIZADOS>
+        </LIVROS-E-CAPITULOS>
+      </PRODUCAO-BIBLIOGRAFICA>
+    </CURRICULO-VITAE>`;
+  // Cria um ZIP stored em arquivo temporário para o uploadFile.
+  const nomeBytes = Buffer.from('curriculo.xml');
+  const origBytes = Buffer.from(xml, 'utf8');
+  const local = Buffer.alloc(30 + nomeBytes.length);
+  local.writeUInt32LE(0x04034b50, 0);
+  local.writeUInt16LE(20, 4);
+  local.writeUInt16LE(0, 8);
+  local.writeUInt32LE(origBytes.length, 18);
+  local.writeUInt32LE(origBytes.length, 22);
+  local.writeUInt16LE(nomeBytes.length, 26);
+  nomeBytes.copy(local, 30);
+  const central = Buffer.alloc(46 + nomeBytes.length);
+  central.writeUInt32LE(0x02014b50, 0);
+  central.writeUInt16LE(20, 4);
+  central.writeUInt16LE(20, 6);
+  central.writeUInt32LE(origBytes.length, 20);
+  central.writeUInt32LE(origBytes.length, 24);
+  central.writeUInt16LE(nomeBytes.length, 28);
+  nomeBytes.copy(central, 46);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(1, 8);
+  eocd.writeUInt16LE(1, 10);
+  eocd.writeUInt32LE(central.length, 12);
+  eocd.writeUInt32LE(local.length + origBytes.length, 16);
+  const zipPath = path.join(temp, 'lattes.zip');
+  fs.writeFileSync(zipPath, Buffer.concat([local, origBytes, central, eocd]));
+
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.goto(base, { waitUntil: 'networkidle0' });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: 'networkidle0' });
+  await page.waitForSelector('.outras-formas summary');
+  await page.click('.outras-formas summary');
+  const upload = await page.waitForSelector('input[data-arquivo="lattes"]');
+  await upload.uploadFile(zipPath);
+  await page.waitForSelector('#etapas li.atual');
+  await page.waitForFunction(() => document.querySelector('#etapas li.atual').textContent.includes('Aparência'));
+  await page.waitForFunction(() => {
+    const raw = localStorage.getItem('construtor-site:v1');
+    return raw && JSON.parse(raw).perfil && JSON.parse(raw).perfil.nome === 'Ana Do Zip';
+  });
+  const st = await page.evaluate(() => JSON.parse(localStorage.getItem('construtor-site:v1')));
+  assert.equal(st.perfil.nome, 'Ana Do Zip');
+  assert.equal(st.perfil.bioEn, 'Researcher in Law.');
+  const artigos = st.secoes.find(s => s.id.includes('Artigos completos')).itens;
+  const semDoi = artigos.find(i => i.obra === 'Artigo Aberto');
+  const comDoi = artigos.find(i => i.obra === 'Artigo com DOI');
+  assert.equal(semDoi.link, 'https://aberto.example/1');
+  assert.equal(semDoi.volume, '12');
+  assert.equal(semDoi.numero, '3');
+  assert.equal(semDoi.paginas, '10-25');
+  assert.match(comDoi.link, /doi\.org\/10\.1000\/xyz/);
+  assert.equal(st.secoes.find(s => s.id.includes('Livros')).itens[0].organizado, true);
+});
+
+test('conteúdo, QR Code na publicação, ?lang=en, filtro e Citar no site móvel', { timeout: 45000 }, async t => {
+  const page = await paginaComEstado(t);
+  const s = estado();
+  s.aparencia.idioma = 'ambos';
+  s.perfil.bio = 'Possui graduação em Direito pela Universidade X.';
+  s.perfil.bioEn = 'Law researcher at University X.';
+  s.secoes[0].itens[0].periodo = String(new Date().getFullYear());
+  s.secoes[0].itens[1].periodo = '2010';
+  for (let i = 3; i <= 11; i++) {
+    s.secoes[0].itens.push({
+      id: 'ax' + i, periodo: '2012', titulo: `TESTE, P. Artigo ${i}. Revista, 2012.`,
+      obra: `Artigo ${i}`, veiculo: 'Revista', autores: 'TESTE, P.', manter: true,
+    });
+  }
+  await page.evaluate(v => localStorage.setItem('construtor-site:v1', JSON.stringify(v)), s);
+  await page.reload({ waitUntil: 'networkidle0' });
+  await page.waitForSelector('#dica-terceira-pessoa');
+  assert.equal(await page.$eval('#dica-terceira-pessoa', el => el.hidden), false);
+
+  // Botão Últimos 5 anos deixa só o artigo recente marcado, e o Desfazer devolve a escolha anterior.
+  const contagemAntes = await page.$eval('#contagem-0', el => el.textContent);
+  await page.click('[data-acao="recentes"][data-anos="5"][data-secao="0"]');
+  await page.waitForFunction(() => document.getElementById('contagem-0').textContent.startsWith('1 de 11'));
+  await page.click('#aviso-barra [data-acao="desfazer-aviso"]');
+  await page.waitForFunction(t => document.getElementById('contagem-0').textContent === t, {}, contagemAntes);
+  assert.ok(!contagemAntes.startsWith('1 de 11'), contagemAntes);
+  assert.equal(await page.$('#aviso-barra [data-acao="desfazer-aviso"]'), null);
+  await page.click('[data-acao="recentes"][data-anos="5"][data-secao="0"]');
+  await page.waitForFunction(() => document.getElementById('contagem-0').textContent.startsWith('1 de 11'));
+
+  // Busca rápida no conteúdo encontra item específico.
+  await page.type('#busca-conteudo', 'Artigo 11');
+  await page.waitForFunction(() => document.querySelectorAll('#lista-secoes li.item').length === 1);
+  await page.click('#limpar-busca');
+
+  // Reativa todos para testar o filtro no site gerado.
+  await page.click('[data-acao="todos"][data-secao="0"]');
+  // Adiciona um link extra.
+  await page.click('[data-acao="adicionar-link-extra"]');
+  await page.type('[data-link-extra="0"][data-campo="rotulo"]', 'GitHub');
+  await page.type('[data-link-extra="0"][data-campo="url"]', 'https://github.com/pessoa-teste');
+
+  // Publicar: confere QR Code SVG e link ?lang=en e baixa index.html.
+  await page.click('button[data-ir="publicar"]');
+  await page.waitForSelector('#qr-preview svg');
+  assert.ok(await page.$eval('.divulgacao-pos', el => el.textContent.includes('?lang=en')));
+  await page.evaluate(() => { window.showSaveFilePicker = undefined; });
+  const cdp = await page.createCDPSession();
+  const downDir = fs.mkdtempSync(path.join(temp, 'qr-'));
+  await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downDir, eventsEnabled: true });
+  await page.click('[data-acao="baixar"]');
+  let arquivo;
+  for (let i = 0; i < 100; i++) {
+    await new Promise(r => setTimeout(r, 100));
+    if (fs.existsSync(path.join(downDir, 'index.html')) && !fs.readdirSync(downDir).some(n => n.endsWith('.crdownload'))) {
+      arquivo = path.join(downDir, 'index.html'); break;
+    }
+  }
+  assert.ok(arquivo, 'index.html bilíngue baixado');
+
+  // Abre o site gerado com ?lang=en no celular (390x844): inicia em inglês e sem rolagem horizontal.
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+  await page.goto('file:///' + arquivo.replace(/\\/g, '/') + '?lang=en#producao', { waitUntil: 'load' });
+  const estadoSite = await page.evaluate(() => ({
+    idioma: document.documentElement.getAttribute('data-idioma'),
+    semRolagem: document.documentElement.scrollWidth <= window.innerWidth + 1,
+    temFiltro: !!document.querySelector('.versao-en [data-filtro-itens]'),
+  }));
+  assert.equal(estadoSite.idioma, 'en');
+  assert.ok(estadoSite.semRolagem, 'Sem rolagem horizontal com Citar e filtro no celular');
+  assert.ok(estadoSite.temFiltro);
+
+  // Testa filtro instantâneo e painel Citar na aba Produção.
+  await page.type('.versao-en [data-filtro-itens]', 'Artigo 11');
+  await page.waitForFunction(() => [...document.querySelectorAll('.versao-en section[data-secao-tipo="producao"] ul.lista > li')].filter(li => !li.hidden).length === 1);
+  await page.click('.versao-en details.citar summary');
+  const semScrollAberto = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  assert.ok(semScrollAberto, 'Sem rolagem horizontal com painel Citar aberto');
+});
