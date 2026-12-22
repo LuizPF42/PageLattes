@@ -193,8 +193,8 @@
       'Site reopened from index.html, which keeps only what was published. To see all your Lattes works again, use “Update from Lattes”: your choices are kept.',
     // lattes
     'Traga seu currículo Lattes': 'Bring your Lattes CV',
-    'O construtor busca seu currículo na Plataforma Lattes e monta a base do site. Na próxima tela, você escolhe o que entra.':
-      'The builder fetches your CV from the Lattes Platform and builds the base of the site. On the next screen, you choose what goes in.',
+    'O construtor busca seu currículo na Plataforma Lattes e monta a base do site. Depois você escolhe o visual e o que entra.':
+      'The builder fetches your CV from the Lattes Platform and builds the base of the site. Then you choose the look and what goes in.',
     'Endereço ou ID do seu currículo': 'Address or ID of your CV',
     'Buscar currículo': 'Fetch CV',
     'Buscando…': 'Fetching…',
@@ -354,8 +354,8 @@
 
   const ETAPAS = [
     { id: 'atualizar', nome: 'Atualizar', pronta: true, destaque: true }, // etapa 0: reabrir um site já feito
+    { id: 'lattes', nome: 'Lattes', pronta: true }, // primeira coisa: o endereço do currículo
     { id: 'aparencia', nome: 'Aparência', pronta: true },
-    { id: 'lattes', nome: 'Lattes', pronta: true },
     { id: 'conteudo', nome: 'Conteúdo', pronta: true },
     { id: 'revisao', nome: 'Revisão', pronta: true },
     { id: 'publicar', nome: 'Publicar', pronta: true },
@@ -399,7 +399,7 @@
 
   function novoEstado() {
     return {
-      etapa: 'aparencia',
+      etapa: 'lattes',
       aparencia: Tema.normalizar({}),
       fonte: null,
       semLattes: false,
@@ -598,7 +598,9 @@
     for (const [k, v] of Object.entries(dados.perfil.links)) if (v && !links[k]) links[k] = v;
     const bioEditada = p.bio && p.bio !== p.bioOriginal;
     return Object.assign({}, estado, {
-      etapa: 'conteudo',
+      // Na primeira busca, segue para a Aparência, com a prévia já mostrando o currículo. Ao atualizar
+      // do Lattes, a aparência já foi escolhida: vai direto ao conteúdo.
+      etapa: estado.fonte ? 'conteudo' : 'aparencia',
       fonte: dados.fonte,
       perfil: Object.assign({}, p, {
         nome: p.nome || dados.perfil.nome,
@@ -1669,8 +1671,8 @@
     const base = novoEstado();
     const lista = v => (Array.isArray(v) ? v.map(String) : []);
     estado = Object.assign(base, {
-      // A aparência (etapa 1) veio dentro do arquivo, então o que falta é o que pode ter mudado:
-      // as produções novas do Lattes (etapa 2). Quem fez o site sem Lattes vai direto ao conteúdo.
+      // A aparência (etapa 2) veio dentro do arquivo, então o que falta é o que pode ter mudado:
+      // as produções novas do Lattes (etapa 1). Quem fez o site sem Lattes vai direto ao conteúdo.
       etapa: dados.fonte ? 'lattes' : 'conteudo',
       aparencia: Tema.normalizar(dados.aparencia),
       fonte: dados.fonte || null,
@@ -1746,7 +1748,7 @@
         <h1>${estado.reaberto && estado.fonte ? _('Traga o Lattes atualizado') : _('Traga seu currículo Lattes')}</h1>
         <p class="sub">${estado.reaberto && estado.fonte
           ? _('Seu site voltou com as suas escolhas, os textos e a foto. Agora busque o currículo de novo para entrar o que é novo: o que você já escolheu, escreveu e destacou continua.')
-          : _('O construtor busca seu currículo na Plataforma Lattes e monta a base do site. Na próxima tela, você escolhe o que entra.')}</p>
+          : _('O construtor busca seu currículo na Plataforma Lattes e monta a base do site. Depois você escolhe o visual e o que entra.')}</p>
         <form class="buscar-lattes" id="buscar-lattes">
           <label class="campo" for="id-lattes">${_('Endereço ou ID do seu currículo')}</label>
           <div class="linha-busca">
@@ -2304,7 +2306,7 @@
 
       case 'sem-lattes':
         estado.semLattes = true;
-        irPara('conteudo');
+        irPara('aparencia');
         break;
 
       case 'trocar-lattes':

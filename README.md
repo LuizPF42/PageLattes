@@ -44,19 +44,19 @@ O mesmo currículo, com outras escolhas de fundo, cor, fonte e estrutura:
 
 Abra [luizpf42.github.io/PageLattes](https://luizpf42.github.io/PageLattes/) e siga as cinco etapas.
 
-### 1. Aparência
-
-Escolha o fundo, a cor de destaque, a fonte, a estrutura da página, o formato da foto e o idioma do site (português, inglês ou os dois). A prévia ao lado muda na hora, e tudo pode ser trocado depois.
-
-![Etapa Aparência: opções de fundo, cor, estrutura e foto à esquerda; prévia do site à direita](prints/aparencia.png)
-
-### 2. Lattes
+### 1. Lattes
 
 Cole o endereço do seu currículo (por exemplo, `lattes.cnpq.br/1234567890123456`) ou só o ID e clique em **Buscar currículo**. O construtor busca a parte pública do currículo pelo navegador, diretamente na Plataforma Lattes ou pelo proxy configurado. Também serve o currículo em XML que você baixa na própria Plataforma Lattes.
 
 > **Atenção: a busca é experimental.** Ela usa a API interna que alimenta a página nova do Lattes. Como o CNPq bloqueia a origem do GitHub Pages, o endereço de um proxy Cloudflare pode ser configurado em `js/lattes-xml.js`; veja `cloudflare-worker/README.md`. Sem proxy, o PageLattes tenta o acesso direto e oferece a importação do XML quando ele falha. A API pode mudar ou deixar de aceitar pedidos sem aviso.
 
 ![Etapa Lattes: o campo para o endereço ou o ID do currículo](prints/lattes.png)
+
+### 2. Aparência
+
+Escolha o fundo, a cor de destaque, a fonte, a estrutura da página, o formato da foto e o idioma do site (português, inglês ou os dois). A prévia ao lado muda na hora e já mostra o currículo que você trouxe; tudo pode ser trocado depois.
+
+![Etapa Aparência: opções de fundo, cor, estrutura e foto à esquerda; prévia do site à direita](prints/aparencia.png)
 
 ### 3. Conteúdo
 

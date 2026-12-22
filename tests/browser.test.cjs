@@ -181,3 +181,43 @@ test('busca bloqueada: explica a falha e abre a alternativa de importar XML', { 
     return erro && !erro.hidden && /Tenho um arquivo/.test(erro.textContent) && detalhes && detalhes.open;
   });
 });
+
+test('ordem das etapas: começa pelo Lattes e, depois da busca, segue para a Aparência com o currículo', { timeout: 30000 }, async t => {
+  const page = await browser.newPage();
+  page.erros = [];
+  page.on('pageerror', e => page.erros.push(e.message));
+  t.after(async () => {
+    assert.deepEqual(page.erros, [], 'Erros JavaScript na página');
+    await page.close();
+  });
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.goto(base, { waitUntil: 'networkidle0' });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: 'networkidle0' });
+
+  await page.waitForSelector('#id-lattes');
+  const etapas = await page.$$eval('#etapas li', lis => lis.map(li => li.textContent.trim()));
+  assert.deepEqual(etapas.slice(0, 3), ['0Atualizar', '1Lattes', '2Aparência']);
+
+  await page.setRequestInterception(true);
+  page.on('request', request => {
+    const url = request.url();
+    if (!url.includes('/1234567890123456/')) return request.continue();
+    const cors = { 'Access-Control-Allow-Origin': '*' };
+    if (url.endsWith('/estrutura')) {
+      return request.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({
+        cvdoc: JSON.stringify({ 'NUMERO-IDENTIFICADOR': '1234567890123456', 'DADOS-GERAIS': { 'NOME-COMPLETO': 'Pessoa da Busca' } }),
+      }) });
+    }
+    return request.respond({ status: 200, headers: cors, contentType: 'application/xml', body: '<vazio/>' });
+  });
+  await page.type('#id-lattes', '1234567890123456');
+  await page.click('#buscar-lattes button[type="submit"]');
+
+  await page.waitForFunction(() => {
+    const f = document.getElementById('previa');
+    return f && f.contentDocument && f.contentDocument.querySelector('h1');
+  });
+  assert.equal(await page.$eval('#etapas li.atual', li => li.textContent.trim()), '2Aparência');
+  assert.equal(await page.$eval('#previa', f => f.contentDocument.querySelector('h1').textContent), 'Pessoa da Busca');
+});
