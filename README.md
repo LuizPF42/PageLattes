@@ -188,6 +188,8 @@ O primeiro comando executa os testes de unidade e do Worker, sem dependências. 
 | `js/lattes-xml.js` | Busca o currículo na API interna que alimenta a página do Lattes (`busca-cv-lattes-api.cnpq.br`, desde 2026) e lê o XML no formato oficial do CNPq, o mesmo do arquivo que o dono do currículo baixa. Se `PROXY` estiver configurado, tenta primeiro o Worker e depois o acesso direto. A saída é a mesma do leitor da página antiga. Se a API mudar ou fechar, o XML baixado continua servindo. |
 | `cloudflare-worker/` | Proxy opcional e restrito para contornar o bloqueio de origem do GitHub Pages. O `wrangler.toml` define as origens autorizadas; o README da pasta explica a publicação e a configuração. |
 | `js/lattes.js` | O leitor da página do Lattes salva pelo navegador, de antes de 2026, e as utilidades de texto que os dois leitores dividem. Foi construído e testado sobre páginas reais de currículos, de perfis variados. |
+| `js/zip.js` | Leitor mínimo de arquivos `.zip` (sem dependências), permitindo enviar o `.zip` baixado da Plataforma Lattes sem descompactar antes. |
+| `js/qrcode.js` | Gerador local de QR Code em SVG (sem dependências) para a etapa Publicar. |
 | `js/site.js` | Gera o HTML do site final. As escolhas vão embutidas num `<script type="application/json">`, que é o que a etapa Atualizar relê. |
 | `js/cv.js` | O currículo em formato neutro: monta, a partir do conteúdo do site, o modelo que vira a aba CV (HTML) e o PDF. |
 | `js/pdf.js` | Um gerador de PDF mínimo, sem dependências: páginas A4, as quatro Times padrão do PDF (nenhuma fonte embutida), links e compressão pelo próprio navegador (`CompressionStream`). |
@@ -239,8 +241,13 @@ Vale lembrar que nada disso faz o Google **achar** o site: o que faz é ter link
 
 A lista completa, com o que já foi descartado e por quê, está em [`TODO.md`](TODO.md). Resumo:
 
-- Produções com link direto para o DOI, quando o Lattes trouxer um.
-- Botão de "copiar citação" em ABNT nas produções.
+- Produções com botão **Citar** (ABNT, APA e BibTeX), segundo link opcional de ciência aberta e filtro instantâneo em abas extensas.
+- Etapa **0 Atualizar** capaz de carregar o site publicado direto pela URL (`seu-usuario.github.io`), e importação direta do `.zip` do Lattes.
+- Etapa **Conteúdo** com busca nas seções, atalhos de **Últimos 5 / 10 anos**, links extras, bloco opcional de orientação/imprensa/mini-bio em 3ª pessoa e resumo em inglês trazido do Lattes (`TEXTO-RESUMO-CV-RH-EN`).
+- Etapa **Publicar** com verificador de publicação, endereço compartilhável `?lang=en`, checklist de divulgação e QR Code em SVG/PNG.
+
+Pendências em aberto em [`TODO.md`](TODO.md):
+
 - Produções agrupadas por ano.
 - `robots.txt` simples no site do construtor.
 

@@ -213,6 +213,7 @@
       perfil: {
         nome,
         bio: limpa(a(resumo, 'TEXTO-RESUMO-CV-RH')),
+        bioEn: limpa(a(resumo, 'TEXTO-RESUMO-CV-RH-EN')),
         // O e-mail fica de fora de propósito: a API entrega o do endereço profissional mesmo de quem
         // não o deixou público no currículo. A pessoa escreve o que quiser na etapa Conteúdo.
         links: { email: '', lattes: id ? 'http://lattes.cnpq.br/' + id : '', orcid: urlOrcid(orcid) },
@@ -601,12 +602,15 @@
       const r = formatar({ el, db, det, ctx, pessoas, ano: ano(db) });
       if (!r || !r.titulo) continue;
       const doi = a(db, 'DOI');
+      const linkDoi = doi ? 'http://dx.doi.org/' + doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '') : '';
+      const home = urlDe(a(db, 'HOME-PAGE-DO-TRABALHO') || a(db, 'HOME-PAGE'));
       const it = item(Object.assign({
         periodo: ano(db),
-        link: doi ? 'http://dx.doi.org/' + doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '') : '',
         negrito: (pessoas.find(p => p.eu) || {}).nome || '',
         relevante: a(db, 'FLAG-RELEVANCIA') === 'SIM',
-      }, r));
+      }, r, {
+        link: linkDoi || r.link || home || '',
+      }));
       lista.push({ grupo, cat, it, ano: Number(ano(db)) || 0, seq: Number(a(el, 'SEQUENCIA-PRODUCAO')) || 0 });
     }
     // Da mais recente para a mais antiga; no mesmo ano, a cadastrada por último primeiro.
@@ -653,27 +657,47 @@
     return limpa(s).replace(/\s+([.,;:])/g, '$1').replace(/\.{2,}/g, '.');
   }
 
+  function extrasBib(obj) {
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) if (v) out[k] = v;
+    return out;
+  }
+
+  function paginasBrutas(det) {
+    const pi = limpa(a(det, 'PAGINA-INICIAL'));
+    const pf = limpa(a(det, 'PAGINA-FINAL'));
+    return pi ? `${pi}${pf ? '-' + pf : ''}` : '';
+  }
+
   function artigo({ db, det, pessoas, ano }) {
     const periodico = limpa(a(det, 'TITULO-DO-PERIODICO-OU-REVISTA'));
     const partes = [periodico, a(det, 'LOCAL-DE-PUBLICACAO'), vol(det), fasc(det), paginas(det, '-'), ano].map(limpa).filter(Boolean);
-    return referencia(pessoas, a(db, 'TITULO-DO-ARTIGO'), partes.join(', ') + '.', periodico);
+    return Object.assign(
+      referencia(pessoas, a(db, 'TITULO-DO-ARTIGO'), partes.join(', ') + '.', periodico),
+      extrasBib({ volume: limpa(a(det, 'VOLUME')), numero: limpa(a(det, 'FASCICULO')), paginas: paginasBrutas(det), issn: limpa(a(det, 'ISSN')), tipoBib: 'article' })
+    );
   }
 
   function artigoAceito({ db, det, pessoas, ano }) {
     const periodico = limpa(a(det, 'TITULO-DO-PERIODICO-OU-REVISTA'));
-    return referencia(pessoas, a(db, 'TITULO-DO-ARTIGO'), [periodico, ano].filter(Boolean).join(', ') + '.', periodico);
+    return Object.assign(
+      referencia(pessoas, a(db, 'TITULO-DO-ARTIGO'), [periodico, ano].filter(Boolean).join(', ') + '.', periodico),
+      { tipoBib: 'article' }
+    );
   }
 
   function livro({ db, det, pessoas, ano }) {
     const ed = a(det, 'NUMERO-DA-EDICAO-REVISAO');
     const editora = limpa(a(det, 'NOME-DA-EDITORA'));
-    let resto = (ed ? `${ed}. ed. ` : '') + [a(det, 'CIDADE-DA-EDITORA'), editora].map(limpa).filter(Boolean).join(': ') + `, ${ano}.`;
+    const cidade = limpa(a(det, 'CIDADE-DA-EDITORA'));
+    const organizado = /ORGANIZADO/.test(a(db, 'TIPO'));
+    let resto = (ed ? `${ed}. ed. ` : '') + [cidade, editora].filter(Boolean).join(': ') + `, ${ano}.`;
     if (a(det, 'NUMERO-DE-VOLUMES')) resto += ` v. ${a(det, 'NUMERO-DE-VOLUMES')}.`;
     if (a(det, 'NUMERO-DE-PAGINAS')) resto += ` ${a(det, 'NUMERO-DE-PAGINAS')}p.`;
-    if (/ORGANIZADO/.test(a(db, 'TIPO'))) pessoas = pessoas.map((p, i) => (i === 0 && p.eu ? p : Object.assign({}, p, { nome: p.nome + ' (Org.)' })));
+    if (organizado) pessoas = pessoas.map((p, i) => (i === 0 && p.eu ? p : Object.assign({}, p, { nome: p.nome + ' (Org.)' })));
     const r = referencia(pessoas, a(db, 'TITULO-DO-LIVRO'), resto, editora);
     r.autores = r.autores.replace(/ \(Org\.\)/g, '');
-    return r;
+    return Object.assign(r, extrasBib({ editora, cidade, edicao: limpa(ed), isbn: limpa(a(det, 'ISBN')), organizado, tipoBib: 'book' }));
   }
 
   function capitulo({ db, det, pessoas, ano }) {
@@ -681,10 +705,14 @@
     const org = limpa(a(det, 'ORGANIZADORES'));
     const ed = a(det, 'NUMERO-DA-EDICAO-REVISAO');
     const editora = limpa(a(det, 'NOME-DA-EDITORA'));
-    const local = editora ? `${limpa(a(det, 'CIDADE-DA-EDITORA'))}: ${editora}` : limpa(a(det, 'CIDADE-DA-EDITORA'));
+    const cidade = limpa(a(det, 'CIDADE-DA-EDITORA'));
+    const local = editora ? `${cidade}: ${editora}` : cidade;
     const pg = paginas(det, '-', true);
     const resto = `${org ? `In: ${org}. (Org.). ` : ''}${livroTitulo}. ${ed ? ed + 'ed.' : ''}${local}, ${ano}, v. ${a(det, 'NUMERO-DE-VOLUMES')}${pg ? ', ' + pg : ''}.`;
-    return referencia(pessoas, a(db, 'TITULO-DO-CAPITULO-DO-LIVRO'), resto, livroTitulo);
+    return Object.assign(
+      referencia(pessoas, a(db, 'TITULO-DO-CAPITULO-DO-LIVRO'), resto, livroTitulo),
+      extrasBib({ livroTitulo, organizadores: org, editora, cidade, paginas: paginasBrutas(det), isbn: limpa(a(det, 'ISBN')), tipoBib: 'incollection' })
+    );
   }
 
   const MESES = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
@@ -703,12 +731,17 @@
   function anais({ db, det, pessoas, ano }) {
     const evento = limpa(a(det, 'NOME-DO-EVENTO'));
     const realizacao = [evento, a(det, 'ANO-DE-REALIZACAO'), a(det, 'CIDADE-DO-EVENTO')].map(limpa).filter(Boolean).join(', ');
-    const local = [a(det, 'CIDADE-DA-EDITORA'), a(det, 'NOME-DA-EDITORA')].map(limpa).filter(Boolean).join(': ');
+    const editora = limpa(a(det, 'NOME-DA-EDITORA'));
+    const cidade = limpa(a(det, 'CIDADE-DA-EDITORA'));
+    const local = [cidade, editora].filter(Boolean).join(': ');
     const anaisTitulo = limpa(a(det, 'TITULO-DOS-ANAIS-OU-PROCEEDINGS'));
     let resto = `In: ${realizacao}. ${[anaisTitulo, local].filter(Boolean).join('. ')}, ${ano}.`;
     if (a(det, 'VOLUME')) resto += ` v. ${a(det, 'VOLUME')}.`;
     if (paginas(det, '-', true)) resto += ` ${paginas(det, '-', true)}.`;
-    return referencia(pessoas, a(db, 'TITULO-DO-TRABALHO'), resto, evento);
+    return Object.assign(
+      referencia(pessoas, a(db, 'TITULO-DO-TRABALHO'), resto, evento),
+      extrasBib({ evento, anaisTitulo, editora, cidade: cidade || limpa(a(det, 'CIDADE-DO-EVENTO')), paginas: paginasBrutas(det), tipoBib: 'inproceedings' })
+    );
   }
 
   const APRESENTACAO = { CONFERENCIA: 'Conferência ou palestra', CONGRESSO: 'Congresso', SEMINARIO: 'Seminário', SIMPOSIO: 'Simpósio', COMUNICACAO: 'Comunicação', OUTRA: 'Outra' };
@@ -897,7 +930,7 @@
   }
 
   function urlDe(s) {
-    s = limpa(s);
+    s = limpa(s).replace(/^\[+|\]+$/g, '').trim();
     if (!s || /\s/.test(s)) return '';
     return /^https?:\/\//i.test(s) ? s : /^www\./i.test(s) ? 'http://' + s : '';
   }

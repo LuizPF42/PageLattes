@@ -5,6 +5,8 @@ const I18n = require('../js/i18n.js');
 const Tema = require('../js/tema.js');
 require('../js/ingles.js');
 const Pdf = require('../js/pdf.js');
+const Zip = require('../js/zip.js');
+const QrCode = require('../js/qrcode.js');
 const Site = require('../js/site.js');
 const Cv = require('../js/cv.js');
 const Lattes = require('../js/lattes.js');
@@ -282,4 +284,172 @@ test('sugestão: arruma o que o tradutor real deixa (inicial minúscula, contra�
   assert.equal(pedidos.length, 1);
   const quebra = t => Promise.resolve(t.includes(',') ? 'uma coisa só' : 'x ' + t);
   assert.deepEqual(await Sugestao.traduzirPendencia({ tipo: 'termos', origem: ['A', 'B'] }, quebra), ['X A', 'X B']);
+});
+
+// Helper para montar um .zip mínimo em memória (método 0 = stored ou 8 = deflate-raw, com ou sem Data Descriptor).
+async function montarZip(nome, conteudoStr, { metodo = 8, dataDescriptor = false } = {}) {
+  const nomeBytes = new TextEncoder().encode(nome);
+  const origBytes = new TextEncoder().encode(conteudoStr);
+  let compBytes = origBytes;
+  if (metodo === 8) {
+    const cs = new CompressionStream('deflate-raw');
+    const w = cs.writable.getWriter();
+    const prom = new Response(cs.readable).arrayBuffer();
+    await w.write(origBytes);
+    await w.close();
+    compBytes = new Uint8Array(await prom);
+  }
+  const flags = dataDescriptor ? 0x08 : 0x00;
+  const local = new Uint8Array(30 + nomeBytes.length);
+  const ldv = new DataView(local.buffer);
+  ldv.setUint32(0, 0x04034b50, true);
+  ldv.setUint16(4, 20, true);
+  ldv.setUint16(6, flags, true);
+  ldv.setUint16(8, metodo, true);
+  ldv.setUint32(18, dataDescriptor ? 0 : compBytes.length, true);
+  ldv.setUint32(22, dataDescriptor ? 0 : origBytes.length, true);
+  ldv.setUint16(26, nomeBytes.length, true);
+  local.set(nomeBytes, 30);
+
+  const dd = dataDescriptor ? new Uint8Array(16) : new Uint8Array(0);
+  if (dataDescriptor) {
+    const ddv = new DataView(dd.buffer);
+    ddv.setUint32(0, 0x08074b50, true);
+    ddv.setUint32(8, compBytes.length, true);
+    ddv.setUint32(12, origBytes.length, true);
+  }
+
+  const centralOff = local.length + compBytes.length + dd.length;
+  const central = new Uint8Array(46 + nomeBytes.length);
+  const cdv = new DataView(central.buffer);
+  cdv.setUint32(0, 0x02014b50, true);
+  cdv.setUint16(4, 20, true);
+  cdv.setUint16(6, 20, true);
+  cdv.setUint16(8, flags, true);
+  cdv.setUint16(10, metodo, true);
+  cdv.setUint32(20, compBytes.length, true);
+  cdv.setUint32(24, origBytes.length, true);
+  cdv.setUint16(28, nomeBytes.length, true);
+  cdv.setUint32(42, 0, true);
+  central.set(nomeBytes, 46);
+
+  const eocd = new Uint8Array(22);
+  const edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true);
+  edv.setUint16(8, 1, true);
+  edv.setUint16(10, 1, true);
+  edv.setUint32(12, central.length, true);
+  edv.setUint32(16, centralOff, true);
+
+  const out = new Uint8Array(centralOff + central.length + eocd.length);
+  let pos = 0;
+  for (const p of [local, compBytes, dd, central, eocd]) { out.set(p, pos); pos += p.length; }
+  return out;
+}
+
+test('Zip: extrai XML em método stored, deflate-raw e com Data Descriptor (bit 3)', async () => {
+  const xml = '<?xml version="1.0"?><CURRICULO-VITAE NUMERO-IDENTIFICADOR="1234567890123456"><DADOS-GERAIS NOME-COMPLETO="Ana Zip"/></CURRICULO-VITAE>';
+  for (const opts of [{ metodo: 0 }, { metodo: 8 }, { metodo: 8, dataDescriptor: true }]) {
+    const zipBytes = await montarZip('curriculo.xml', xml, opts);
+    assert.ok(Zip.ehZip(zipBytes));
+    const extraido = await Zip.extrairXml(zipBytes);
+    assert.equal(new TextDecoder('utf-8').decode(extraido), xml);
+  }
+});
+
+test('QrCode: gera matriz válida, padrões localizadores, bits de formato e SVG', () => {
+  assert.equal(QrCode.bitsFormato(0), 0x77c4); // ISO/IEC 18004 EC=L, máscara 0: 111011111000100
+  const m = QrCode.matriz('https://pessoa.github.io/');
+  const n = m.length;
+  assert.equal((n - 17) % 4, 0);
+  // Finder 7x7 superior esquerdo: borda externa escura, centro 3x3 escuro.
+  assert.equal(m[0][0], 1);
+  assert.equal(m[0][6], 1);
+  assert.equal(m[3][3], 1);
+  assert.equal(m[1][1], 0);
+  // Finder superior direito e inferior esquerdo.
+  assert.equal(m[0][n - 1], 1);
+  assert.equal(m[n - 1][0], 1);
+  const svg = QrCode.svg('https://pessoa.github.io/?lang=en');
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.match(svg, /<path d="M/);
+});
+
+test('Site: citações, segundo link, linksExtras, disponibilidade, listas recolhíveis e traduções completas', () => {
+  I18n.faltando.clear();
+  const e = estado();
+  e.aparencia.idioma = 'ambos';
+  e.perfil.linksExtras = [
+    { rotulo: 'GitHub', rotuloEn: 'GitHub', url: 'https://github.com/pessoa-teste' },
+    { rotulo: 'XSS', url: 'javascript:alert(1)' },
+  ];
+  e.perfil.orientacao = 'Aceito orientandos de mestrado.';
+  e.perfil.orientacaoEn = 'Accepting master students.';
+  e.perfil.imprensa = 'Disponível para entrevistas.';
+  e.perfil.bioTerceira = 'Pessoa de Teste é pesquisadora.';
+  e.perfil.foto = 'data:image/png;base64,AAAA';
+  e.perfil.baixarFoto = true;
+  e.secoes[0].itens[0].linkExtra = 'https://arxiv.org/pdf/0000.00000';
+  e.secoes[0].itens[0].linkExtraTipo = 'pdf';
+  e.secoes[0].itens[0].volume = '10';
+  e.secoes[0].itens[0].numero = '2';
+  e.secoes[0].itens[0].paginas = '1-15';
+  e.secoes.push({
+    id: 'ProducoesCientificas:Livros publicados/organizados ou edições',
+    titulo: 'Livros publicados/organizados ou edições', tipo: 'producao',
+    itens: [{
+      id: 'l1', periodo: '2024', titulo: 'TESTE, P. Livro Org. Editora Y, 2024.',
+      autores: 'TESTE, P.', obra: 'Livro Org', veiculo: 'Editora Y', organizado: true, manter: true,
+    }],
+  }, {
+    id: 'Orientacoes:Orientações concluídas: Dissertação de mestrado',
+    titulo: 'Orientações concluídas: Dissertação de mestrado', tipo: 'lista',
+    itens: [{ id: 'o1', periodo: '2024', titulo: 'Dissertação A', manter: true }],
+  }, {
+    id: 'Orientacoes:Orientações concluídas: Tese de doutorado',
+    titulo: 'Orientações concluídas: Tese de doutorado', tipo: 'lista',
+    itens: [{ id: 'o2', periodo: '2025', titulo: 'Tese B', manter: true }],
+  });
+  // Adiciona itens para acionar lista recolhível (.lista-mais).
+  for (let i = 3; i <= 7; i++) {
+    e.secoes[0].itens.push({
+      id: 'a' + i, periodo: String(2025 - i), titulo: `TESTE, P. Artigo ${i}. Revista, ${2025 - i}.`,
+      autores: 'TESTE, P.', obra: `Artigo ${i}`, veiculo: 'Revista', manter: true,
+    });
+  }
+
+  const cit = Site.citacoesDe(e.secoes[0].itens[0], e.secoes[0]);
+  assert.match(cit.abnt, /Disponível em: https:\/\/doi\.org\/10\.1000\/teste/);
+  assert.match(cit.apa, /Teste, P\. \(2026\)\. Primeiro artigo\./);
+  assert.match(cit.bibtex, /@article\{teste2026primeiro,/);
+  assert.match(cit.bibtex, /doi = \{10\.1000\/teste\}/);
+
+  const dPt = Site.dados(e, 'pt');
+  const dEn = Site.dados(e, 'en');
+  assert.ok(dPt.links.some(l => l.rotulo === 'GitHub' && l.url === 'https://github.com/pessoa-teste'));
+  assert.ok(dPt.links.every(l => !/^javascript:/i.test(l.url)));
+
+  const htmlPrevia = Site.html({ pt: dPt, en: dEn }, e.aparencia, { previa: true });
+  assert.ok(!htmlPrevia.includes('<script'), 'prévia em sandbox não deve emitir <script>');
+  assert.ok(htmlPrevia.includes('PDF aberto'));
+  assert.ok(htmlPrevia.includes('Open PDF'));
+  assert.ok(htmlPrevia.includes('Organização'));
+  assert.ok(htmlPrevia.includes('Edited volume'));
+  assert.ok(htmlPrevia.includes('class="lista-mais"'));
+  assert.ok(htmlPrevia.includes('Mostrar menos'));
+  assert.ok(htmlPrevia.includes('Show less'));
+  assert.ok(htmlPrevia.includes('Contato e divulgação'));
+  assert.ok(htmlPrevia.includes('Contact &amp; media'));
+  assert.ok(htmlPrevia.includes('Baixar foto'));
+  assert.ok(htmlPrevia.includes('class="item-nivel"'));
+  assert.ok(htmlPrevia.includes('class="citar"'));
+
+  const htmlFinal = Site.html({ pt: dPt, en: dEn }, e.aparencia, { previa: false });
+  assert.ok(htmlFinal.includes('URLSearchParams(location.search).get(\'lang\')'));
+  assert.ok(htmlFinal.includes('https://github.com/pessoa-teste'));
+
+  const cv = Cv.modelo(dPt);
+  assert.ok(cv.contatos.some(c => c.rotulo === 'GitHub'));
+  assert.ok(JSON.stringify(cv).includes('https://arxiv.org/pdf/0000.00000'));
+  assert.deepEqual([...I18n.faltando], [], 'Nenhuma tradução faltando em I18n');
 });
