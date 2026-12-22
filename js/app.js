@@ -408,6 +408,8 @@
     'Limpar busca': 'Clear search',
     'Nenhum item encontrado para “{q}”.': 'No items found for “{q}”.',
     '{n} itens marcados nesta seção.': '{n} items selected in this section.',
+    '{n} itens marcados nesta seção; {d} destaques mais antigos saíram.': '{n} items selected in this section; {d} older highlights were removed.',
+    'Desfazer': 'Undo',
     // divulgação pós-publicação e QR Code
     'Verificar se já entrou no ar': 'Check if it is live',
     'Verificando…': 'Checking…',
@@ -2491,12 +2493,23 @@
   }
 
   let timerAviso;
-  function avisar(msg) {
+  // Com `desfazer`, o aviso traz um botão que reverte a ação enquanto estiver na tela.
+  let desfazerAviso = null;
+  function avisar(msg, desfazer) {
     const el = document.getElementById('aviso-barra');
     if (!el) return;
+    desfazerAviso = desfazer || null;
     el.textContent = ' · ' + msg;
+    if (desfazer) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'link';
+      b.dataset.acao = 'desfazer-aviso';
+      b.textContent = _('Desfazer');
+      el.append(' ', b);
+    }
     clearTimeout(timerAviso);
-    timerAviso = setTimeout(() => { el.textContent = ''; }, 4500);
+    timerAviso = setTimeout(() => { el.textContent = ''; desfazerAviso = null; }, desfazer ? 10000 : 4500);
   }
 
   // ---------- arquivos ----------
@@ -2833,22 +2846,45 @@
         const anos = Number(b.dataset.anos) || 5;
         const limite = new Date().getFullYear() - anos + 1;
         const s = estado.secoes[secao];
-        let removeuDestaque = false;
+        // A escolha feita à mão (e a ordem dos destaques, que muda ao renumerar) fica guardada para o Desfazer.
+        const antes = s.itens.map(it => ({ it, manter: it.manter, destaque: it.destaque }));
+        const ordens = destaquesOrdenados().map(({ it }) => ({ it, ordem: it.ordem }));
+        let removidos = 0;
         let marcados = 0;
         for (const it of s.itens) {
           const ano = anoFimPeriodo(it.periodo);
           if (!ano) continue;
           const manter = ano >= limite;
           it.manter = manter;
-          if (!manter && it.destaque) { it.destaque = false; removeuDestaque = true; }
+          if (!manter && it.destaque) { it.destaque = false; removidos++; }
           if (manter) marcados++;
         }
         ui.expandidas.add(s.id);
-        if (removeuDestaque) { renumerarDestaques(); trocarDestaques(); }
+        if (removidos) { renumerarDestaques(); trocarDestaques(); }
         salvar();
         trocarSecao(secao);
         atualizarContadores(secao);
-        avisar(_('{n} itens marcados nesta seção.', { n: marcados }));
+        const msg = removidos
+          ? _('{n} itens marcados nesta seção; {d} destaques mais antigos saíram.', { n: marcados, d: removidos })
+          : _('{n} itens marcados nesta seção.', { n: marcados });
+        avisar(msg, () => {
+          for (const x of antes) { x.it.manter = x.manter; x.it.destaque = x.destaque; }
+          for (const x of ordens) x.it.ordem = x.ordem;
+          if (removidos) trocarDestaques();
+          salvar();
+          trocarSecao(secao);
+          atualizarContadores(secao);
+        });
+        break;
+      }
+
+      case 'desfazer-aviso': {
+        const f = desfazerAviso;
+        const el = document.getElementById('aviso-barra');
+        if (el) el.textContent = '';
+        desfazerAviso = null;
+        clearTimeout(timerAviso);
+        if (f) f();
         break;
       }
 

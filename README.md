@@ -239,7 +239,7 @@ A lista completa, com o que já foi descartado e por quê, está em [`TODO.md`](
 
 - Produções com botão **Citar** (ABNT, APA e BibTeX), segundo link opcional de ciência aberta e filtro instantâneo em abas extensas.
 - Etapa **0 Atualizar** capaz de carregar o site publicado direto pela URL (`seu-usuario.github.io`), e importação direta do `.zip` do Lattes.
-- Etapa **Conteúdo** com busca nas seções, atalhos de **Últimos 5 / 10 anos**, links extras, bloco opcional de orientação/imprensa/mini-bio em 3ª pessoa e resumo em inglês trazido do Lattes (`TEXTO-RESUMO-CV-RH-INGLES`).
+- Etapa **Conteúdo** com busca nas seções, atalhos de **Últimos 5 / 10 anos**, links extras, bloco opcional de orientação/imprensa/mini-bio em 3ª pessoa e resumo em inglês trazido do Lattes (`TEXTO-RESUMO-CV-RH-EN`).
 - Etapa **Publicar** com verificador de publicação, endereço compartilhável `?lang=en`, checklist de divulgação e QR Code em SVG/PNG.
 
 Pendências em aberto em [`TODO.md`](TODO.md):

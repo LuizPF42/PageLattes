@@ -337,7 +337,7 @@ test('Site: citações, segundo link, linksExtras, disponibilidade, listas recol
   assert.ok(htmlPrevia.includes('Show less'));
   assert.ok(htmlPrevia.includes('Contato e divulgação'));
   assert.ok(htmlPrevia.includes('Contact &amp; media'));
-  assert.ok(htmlPrevia.includes('Baixar foto em alta'));
+  assert.ok(htmlPrevia.includes('Baixar foto'));
   assert.ok(htmlPrevia.includes('class="item-nivel"'));
   assert.ok(htmlPrevia.includes('class="citar"'));
 

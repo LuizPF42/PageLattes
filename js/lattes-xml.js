@@ -213,7 +213,7 @@
       perfil: {
         nome,
         bio: limpa(a(resumo, 'TEXTO-RESUMO-CV-RH')),
-        bioEn: limpa(a(resumo, 'TEXTO-RESUMO-CV-RH-INGLES')),
+        bioEn: limpa(a(resumo, 'TEXTO-RESUMO-CV-RH-EN')),
         // O e-mail fica de fora de propósito: a API entrega o do endereço profissional mesmo de quem
         // não o deixou público no currículo. A pessoa escreve o que quiser na etapa Conteúdo.
         links: { email: '', lattes: id ? 'http://lattes.cnpq.br/' + id : '', orcid: urlOrcid(orcid) },

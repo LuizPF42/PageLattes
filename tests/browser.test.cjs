@@ -301,7 +301,7 @@ test('etapa 1: importa arquivo .zip do Lattes com resumo em inglês e HOME-PAGE-
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
     <CURRICULO-VITAE NUMERO-IDENTIFICADOR="1234567890123456" DATA-ATUALIZACAO="20122026">
       <DADOS-GERAIS NOME-COMPLETO="Ana Do Zip" NOME-EM-CITACOES-BIBLIOGRAFICAS="ZIP, A.">
-        <RESUMO-CV TEXTO-RESUMO-CV-RH="Possui graduação em Direito." TEXTO-RESUMO-CV-RH-INGLES="Researcher in Law."/>
+        <RESUMO-CV TEXTO-RESUMO-CV-RH="Possui graduação em Direito." TEXTO-RESUMO-CV-RH-EN="Researcher in Law."/>
       </DADOS-GERAIS>
       <PRODUCAO-BIBLIOGRAFICA>
         <ARTIGOS-PUBLICADOS>
@@ -402,9 +402,16 @@ test('conteúdo, QR Code na publicação, ?lang=en, filtro e Citar no site móve
   await page.waitForSelector('#dica-terceira-pessoa');
   assert.equal(await page.$eval('#dica-terceira-pessoa', el => el.hidden), false);
 
-  // Botão Últimos 5 anos deixa só o artigo recente marcado.
+  // Botão Últimos 5 anos deixa só o artigo recente marcado, e o Desfazer devolve a escolha anterior.
+  const contagemAntes = await page.$eval('#contagem-0', el => el.textContent);
   await page.click('[data-acao="recentes"][data-anos="5"][data-secao="0"]');
-  await page.waitForFunction(() => document.getElementById('contagem-0').textContent.includes('1 de 11'));
+  await page.waitForFunction(() => document.getElementById('contagem-0').textContent.startsWith('1 de 11'));
+  await page.click('#aviso-barra [data-acao="desfazer-aviso"]');
+  await page.waitForFunction(t => document.getElementById('contagem-0').textContent === t, {}, contagemAntes);
+  assert.ok(!contagemAntes.startsWith('1 de 11'), contagemAntes);
+  assert.equal(await page.$('#aviso-barra [data-acao="desfazer-aviso"]'), null);
+  await page.click('[data-acao="recentes"][data-anos="5"][data-secao="0"]');
+  await page.waitForFunction(() => document.getElementById('contagem-0').textContent.startsWith('1 de 11'));
 
   // Busca rápida no conteúdo encontra item específico.
   await page.type('#busca-conteudo', 'Artigo 11');

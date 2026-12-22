@@ -235,7 +235,7 @@
     'Orientação': 'Prospective students',
     'Imprensa e convites': 'Press & speaking',
     'Mini-bio e foto para eventos e imprensa': 'Short bio and photo for events and press',
-    'Baixar foto em alta': 'Download photo',
+    'Baixar foto': 'Download photo',
     // níveis curtos (orientações e bancas consolidadas)
     'Doutorado': 'Doctoral',
     'Mestrado': "Master's",
@@ -943,7 +943,7 @@ ${cada(id => `.abas a[href="#${id}"]`)}{color:var(--texto);border-color:var(--ac
           <p class="bio-terceira-texto">${esc(d.bioTerceira)}</p>
           <button type="button" class="citar-copiar" data-copiar-citacao data-copiar="${esc(_('Copiar'))}" data-copiado="${esc(_('Copiado!'))}">${esc(_('Copiar'))}</button>
         </div>` : ''}
-        ${d.baixarFoto ? `<a class="item-link" href="${esc(d.foto)}" download="${esc(nomeArquivoFoto(d.nome))}">${esc(_('Baixar foto em alta'))}</a>` : ''}
+        ${d.baixarFoto ? `<a class="item-link" href="${esc(d.foto)}" download="${esc(nomeArquivoFoto(d.nome))}">${esc(_('Baixar foto'))}</a>` : ''}
       </div>
     </details>` : ''}
   </section>`;
