@@ -33,10 +33,14 @@
   const API = 'https://busca-cv-lattes-api.cnpq.br/busca-textual-api/v1/busca-curriculo/cv/';
   // Depois de publicar cloudflare-worker, cole aqui a URL do Worker (com ou sem barra final).
   // Ex.: 'https://pagelattes-lattes-proxy.seu-usuario.workers.dev'
-  const PROXY = '';
-  // As partes do currículo na API. "formacao" repete a formação de "dados-gerais", mas é a única que
-  // traz a formação complementar e a tabela de instituições (sigla e país de cada uma).
-  const PARTES = ['dados-gerais', 'formacao', 'producoes', 'orientacoes', 'bancas', 'eventos'];
+  const PROXY = 'https://pagelattes-lattes-proxy.luizpimentaf.workers.dev';
+  // As partes do currículo na API. Em dezembro de 2026 o CNPq tirou a parte "dados-gerais": o nome,
+  // as citações, o resumo e o ORCID vêm agora no JSON da estrutura, e o resto dos dados gerais em
+  // partes próprias. As de PARTES_GERAIS vão para dentro do DADOS-GERAIS montado, como no XML
+  // oficial; "formacao" traz também a formação complementar e a tabela de instituições.
+  const PARTES_GERAIS = ['formacao', 'atuacoes', 'areas-atuacao', 'idiomas', 'premios-titulos'];
+  const PARTES_OUTRAS = ['producoes', 'orientacoes', 'bancas', 'eventos'];
+  const PARTES = [...PARTES_GERAIS, ...PARTES_OUTRAS];
 
   const MENSAGENS = {
     id: 'Não encontrei um ID do Lattes aí. Cole o endereço do seu currículo (por exemplo, lattes.cnpq.br/1234567890123456) ou só os 16 números do ID.',
@@ -111,16 +115,50 @@
     try { cv = JSON.parse(JSON.parse(estrutura).cvdoc || '{}'); } catch (e) { /* sem resumo: segue */ }
     if (!cv['NUMERO-IDENTIFICADOR'] && !cv['DADOS-GERAIS']) throw erro('nao-encontrado');
     const partes = await Promise.all(PARTES.map(p => pedir(id + '/secao.xml?secao=' + p)));
+    const gerais = partes.slice(0, PARTES_GERAIS.length);
+    const outras = partes.slice(PARTES_GERAIS.length);
     const interpretar = (opcoes && opcoes.lerXml) || lerXml;
-    return interpretar(montar(id, cv['DATA-ATUALIZACAO'] || '', partes));
+    return interpretar(montar(id, cv['DATA-ATUALIZACAO'] || '', cv['DADOS-GERAIS'] || {}, gerais, outras));
   }
 
   // Junta as partes num só documento, na forma do XML oficial (CURRICULO-VITAE). O leitor procura
   // cada registro pela marca, não pelo caminho, então a raiz de cada parte (<formacao>, <producoes>)
-  // pode ficar onde está.
-  function montar(id, data, partes) {
-    const corpo = partes.map(p => String(p || '').replace(/^\s*<\?xml[^>]*\?>/, '')).join('\n');
+  // pode ficar onde está. Só importa que as partes gerais fiquem dentro do DADOS-GERAIS, que é
+  // refeito a partir do JSON da estrutura.
+  function montar(id, data, dadosGerais, gerais, outras) {
+    const sem = p => String(p || '').replace(/^\s*<\?xml[^>]*\?>/, '');
+    const dg = dadosGeraisXml(dadosGerais, (gerais || []).map(sem).join('\n'));
+    const corpo = [dg, ...(outras || []).map(sem)].join('\n');
     return `<CURRICULO-VITAE NUMERO-IDENTIFICADOR="${id}" DATA-ATUALIZACAO="${String(data).replace(/\D/g, '')}">\n${corpo}\n</CURRICULO-VITAE>`;
+  }
+
+  // O JSON da estrutura traz os DADOS-GERAIS como objeto: textos viram atributos e objetos
+  // (RESUMO-CV) viram elementos com atributos, como no XML oficial. OUTRAS-INFORMACOES-RELEVANTES,
+  // que no XML é um elemento com atributo de mesmo nome, vem no JSON como texto.
+  const MARCA = /^[A-Za-z][A-Za-z0-9-]*$/;
+  function atrXml(v) {
+    return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+      .replace(/\r/g, '&#13;').replace(/\n/g, '&#10;').replace(/\t/g, '&#9;');
+  }
+  function atributos(obj) {
+    return Object.entries(obj || {})
+      .filter(([k, v]) => MARCA.test(k) && v !== null && ['string', 'number', 'boolean'].includes(typeof v))
+      .map(([k, v]) => ` ${k}="${atrXml(v)}"`).join('');
+  }
+  function dadosGeraisXml(dg, interior) {
+    const proprios = {};
+    const filhos = [];
+    for (const [k, v] of Object.entries(dg || {})) {
+      if (!MARCA.test(k)) continue;
+      if (k === 'OUTRAS-INFORMACOES-RELEVANTES') {
+        if (v) filhos.push(`<${k}${atributos({ [k]: v })}/>`);
+      } else if (v && typeof v === 'object' && !Array.isArray(v)) {
+        filhos.push(`<${k}${atributos(v)}/>`);
+      } else {
+        proprios[k] = v;
+      }
+    }
+    return `<DADOS-GERAIS${atributos(proprios)}>\n${[...filhos, interior].filter(Boolean).join('\n')}\n</DADOS-GERAIS>`;
   }
 
   // ---------- XML -> dados ----------
@@ -879,5 +917,5 @@
     });
   }
 
-  return { buscar, lerXml, ler, montar, idDe, PARTES, API };
+  return { buscar, lerXml, ler, montar, idDe, PARTES, PARTES_GERAIS, PARTES_OUTRAS, API, PROXY };
 });

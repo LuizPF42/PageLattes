@@ -49,6 +49,8 @@ test('Worker: não funciona como proxy aberto para outros caminhos e seções', 
   const casos = [
     `/${ID}/outro-endpoint`,
     `/${ID}/secao.xml?secao=endereco`,
+    `/${ID}/secao.xml?secao=dados-gerais`,
+    `/${ID}/secao.xml?secao=enderecos`,
     `/${ID}/secao.xml?secao=producoes&url=https://example.com`,
     '/?url=https://example.com',
   ];
@@ -96,4 +98,18 @@ test('Worker: aplica limite de requisições por IP e bloqueia excessos com 429'
   assert.equal(response.headers.get('Retry-After'), '60');
   assert.deepEqual(chaves, ['203.0.113.42']);
   assert.equal(chamouUpstream, false);
+});
+
+test('Worker: aceita todas as partes que o construtor pede', async t => {
+  const LattesXml = require('../js/lattes-xml.js');
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  const pedidas = [];
+  globalThis.fetch = async url => { pedidas.push(url); return new Response('<x/>'); };
+
+  for (const parte of LattesXml.PARTES) {
+    const response = await worker.fetch(request(`/${ID}/secao.xml?secao=${parte}`), ENV);
+    assert.equal(response.status, 200, parte);
+  }
+  assert.equal(pedidas.length, LattesXml.PARTES.length);
 });

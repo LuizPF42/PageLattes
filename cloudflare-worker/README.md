@@ -1,6 +1,6 @@
 # Proxy Cloudflare para o PageLattes
 
-Este Worker encaminha somente as consultas públicas necessárias ao PageLattes. Ele não é um proxy aberto: exige uma origem cadastrada, aceita apenas `GET`, IDs Lattes de 16 dígitos e os endpoints de estrutura e seções usados pelo construtor, aplica limite de requisições por IP (35 req/min, equivalente a ~5 currículos/min) e identifica o projeto no cabeçalho `User-Agent`. Não encaminha cookies nem grava currículos em armazenamento próprio.
+Este Worker encaminha somente as consultas públicas necessárias ao PageLattes. Ele não é um proxy aberto: exige uma origem cadastrada, aceita apenas `GET`, IDs Lattes de 16 dígitos e os endpoints de estrutura e seções usados pelo construtor, aplica limite de requisições por IP (50 req/min, equivalente a ~5 currículos/min) e identifica o projeto no cabeçalho `User-Agent`. Não encaminha cookies nem grava currículos em armazenamento próprio.
 
 ## Publicar
 
