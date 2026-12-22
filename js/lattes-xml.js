@@ -2,10 +2,12 @@
  * Leitor do Currículo Lattes no formato XML oficial do CNPq.
  *
  * Desde 2026 a página pública do currículo (busca-cv-lattes.cnpq.br) é montada no navegador a
- * partir de uma API pública, que serve cada parte do currículo no XML oficial do Lattes: as mesmas
+ * partir de uma API interna, que serve cada parte do currículo no XML oficial do Lattes: as mesmas
  * marcas (DADOS-GERAIS, PRODUCAO-BIBLIOGRAFICA, ARTIGO-PUBLICADO...) do arquivo que o dono do
  * currículo baixa na Plataforma Lattes. Aqui:
  *   - buscar(idOuLink) baixa as partes pela API e lê o currículo;
+ *   - quando PROXY tem o endereço do Worker, tenta primeiro esse intermediário restrito;
+ *   - sem proxy, ou se ele falhar, tenta o acesso direto;
  *   - lerXml(texto) lê um XML nesse formato, venha da API ou do arquivo baixado do Lattes.
  *
  * A saída é a mesma do leitor da página antiga (lattes.js): as mesmas seções, com os mesmos códigos
@@ -29,6 +31,9 @@
   const { limpa, semPonto, item, hash, cursoComNivel } = Lattes.util;
 
   const API = 'https://busca-cv-lattes-api.cnpq.br/busca-textual-api/v1/busca-curriculo/cv/';
+  // Depois de publicar cloudflare-worker, cole aqui a URL do Worker (com ou sem barra final).
+  // Ex.: 'https://pagelattes-lattes-proxy.seu-usuario.workers.dev'
+  const PROXY = '';
   // As partes do currículo na API. "formacao" repete a formação de "dados-gerais", mas é a única que
   // traz a formação complementar e a tabela de instituições (sigla e país de cada uma).
   const PARTES = ['dados-gerais', 'formacao', 'producoes', 'orientacoes', 'bancas', 'eventos'];
@@ -37,7 +42,9 @@
     id: 'Não encontrei um ID do Lattes aí. Cole o endereço do seu currículo (por exemplo, lattes.cnpq.br/1234567890123456) ou só os 16 números do ID.',
     'nao-encontrado': 'A Plataforma Lattes não devolveu nenhum currículo com esse ID. Confira os 16 números; se estiverem certos, a Plataforma pode estar fora do ar: tente de novo em alguns minutos.',
     'codigo-k': 'Esse endereço usa o código antigo da busca (começa com K), que não serve aqui. Abra o currículo e copie o ID Lattes, de 16 números, que aparece abaixo da foto.',
-    rede: 'Não consegui falar com a Plataforma Lattes agora. Confira sua conexão e tente de novo em alguns minutos.',
+    rede: 'Não consegui falar com a Plataforma Lattes agora. A conexão pode ter falhado ou o CNPq pode ter recusado este site. Tente de novo ou use “Tenho um arquivo” abaixo para enviar o XML do currículo.',
+    bloqueio: 'A Plataforma Lattes recusou a busca automática feita por este site. Use “Tenho um arquivo” abaixo: baixe o currículo em XML na Plataforma Lattes, descompacte o .zip e envie o arquivo .xml.',
+    limite: 'Muitas buscas em pouco tempo. Aguarde um minuto e tente de novo.',
     'nao-lattes': 'Não reconheci este arquivo como um currículo Lattes em XML.',
   };
 
@@ -45,7 +52,9 @@
     [MENSAGENS.id]: 'I could not find a Lattes ID there. Paste the address of your CV (for example, lattes.cnpq.br/1234567890123456) or just the 16 digits of the ID.',
     [MENSAGENS['nao-encontrado']]: 'The Lattes Platform returned no CV with this ID. Check the 16 digits; if they are right, the Platform may be down: try again in a few minutes.',
     [MENSAGENS['codigo-k']]: 'This address uses the old search code (starting with K), which does not work here. Open the CV and copy the 16-digit Lattes ID shown below the photo.',
-    [MENSAGENS.rede]: 'Could not reach the Lattes Platform right now. Check your connection and try again in a few minutes.',
+    [MENSAGENS.rede]: 'Could not reach the Lattes Platform right now. The connection may have failed or CNPq may have refused this site. Try again or use “I have a file” below to upload your CV as XML.',
+    [MENSAGENS.bloqueio]: 'The Lattes Platform refused this site’s automatic request. Use “I have a file” below: download your CV as XML from the Lattes Platform, unzip the .zip file, and upload the .xml file.',
+    [MENSAGENS.limite]: 'Too many lookups in a short time. Wait a minute and try again.',
     [MENSAGENS['nao-lattes']]: 'This file does not look like a Lattes CV in XML.',
   });
 
@@ -69,22 +78,41 @@
     const id = idDe(entrada);
     if (!id) throw erro(/[?&]id=K\w+/i.test(String(entrada || '')) ? 'codigo-k' : 'id');
     const f = (opcoes && opcoes.fetch) || fetch;
-    // Um ID que não existe faz a API responder com erro 500 na primeira parte (estrutura); nas outras,
-    // um erro é problema da Plataforma.
-    const pedir = async (url, primeira) => {
+    const proxyConfigurado = opcoes && Object.prototype.hasOwnProperty.call(opcoes, 'proxy') ? opcoes.proxy : PROXY;
+    const proxy = String(proxyConfigurado || '').trim();
+    const bases = proxy ? [proxy.endsWith('/') ? proxy : proxy + '/', API] : [API];
+
+    // Um ID que não existe costuma causar erro 500 na primeira parte (estrutura).
+    // Erros de origem e de rede permitem tentar a próxima base; 404 e o 500 de ID ausente, não.
+    const pedirEm = async (base, caminho, primeira) => {
       let r;
-      try { r = await f(url, { credentials: 'omit' }); } catch (e) { throw erro('rede'); }
-      if (r.status === 404 || (primeira && r.status >= 400)) throw erro('nao-encontrado');
+      try { r = await f(base + caminho, { credentials: 'omit' }); } catch (e) { throw erro('rede'); }
+      if (r.status === 401 || r.status === 403) throw erro('bloqueio');
+      if (r.status === 429) throw erro('limite');
+      if (r.status === 404 || (primeira && r.status === 500)) throw erro('nao-encontrado');
       if (r.status === 204) return '';
       if (!r.ok) throw erro('rede');
       return r.text();
     };
-    const estrutura = await pedir(API + id + '/estrutura', true);
+    const pedir = async (caminho, primeira) => {
+      let ultimoErro;
+      for (const base of bases) {
+        try { return await pedirEm(base, caminho, primeira); }
+        catch (e) {
+          if (e.codigo === 'nao-encontrado' || e.codigo === 'limite') throw e;
+          ultimoErro = e;
+        }
+      }
+      throw ultimoErro || erro('rede');
+    };
+
+    const estrutura = await pedir(id + '/estrutura', true);
     let cv = {};
     try { cv = JSON.parse(JSON.parse(estrutura).cvdoc || '{}'); } catch (e) { /* sem resumo: segue */ }
     if (!cv['NUMERO-IDENTIFICADOR'] && !cv['DADOS-GERAIS']) throw erro('nao-encontrado');
-    const partes = await Promise.all(PARTES.map(p => pedir(API + id + '/secao.xml?secao=' + p)));
-    return lerXml(montar(id, cv['DATA-ATUALIZACAO'] || '', partes));
+    const partes = await Promise.all(PARTES.map(p => pedir(id + '/secao.xml?secao=' + p)));
+    const interpretar = (opcoes && opcoes.lerXml) || lerXml;
+    return interpretar(montar(id, cv['DATA-ATUALIZACAO'] || '', partes));
   }
 
   // Junta as partes num só documento, na forma do XML oficial (CURRICULO-VITAE). O leitor procura

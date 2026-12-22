@@ -9,7 +9,7 @@
 </div>
 
 > [!WARNING]
-> **A busca do currículo é experimental.** O Currículo Lattes mudou completamente em 2026 (veja o [novo formato](https://busca-cv-lattes.cnpq.br/curriculo/1096752907228813)) e o PageLattes agora busca o currículo pela API que alimenta essa página nova. Essa API não é pública nem documentada pelo CNPq e pode mudar ou parar de funcionar sem aviso. Se a busca falhar, use o currículo em XML baixado da Plataforma Lattes.
+> **A busca do currículo é experimental.** O Currículo Lattes mudou completamente em 2026 (veja o [novo formato](https://busca-cv-lattes.cnpq.br/curriculo/1096752907228813)) e o PageLattes busca o currículo pela API interna que alimenta essa página nova. O CNPq passou a recusar pedidos feitos diretamente pelo GitHub Pages; por isso o projeto inclui um proxy opcional em `cloudflare-worker/`. A API não é pública nem documentada e pode mudar ou parar de funcionar sem aviso. Se a busca falhar, use o currículo em XML baixado da Plataforma Lattes.
 
 O GitHub, o site onde programadores guardam código, também hospeda páginas pessoais de graça: quem tem uma conta lá pode ter um site no endereço `seu-usuario.github.io`. O PageLattes transforma o seu Currículo Lattes em um arquivo único, pronto para ser colocado nesse lugar, e te orienta passo a passo até o site estar no ar.
 
@@ -52,9 +52,9 @@ Escolha o fundo, a cor de destaque, a fonte, a estrutura da página, o formato d
 
 ### 2. Lattes
 
-Cole o endereço do seu currículo (por exemplo, `lattes.cnpq.br/1234567890123456`) ou só o ID e clique em **Buscar currículo**. O construtor busca a parte pública do currículo direto na Plataforma Lattes, pelo seu navegador. Também serve o currículo em XML que você baixa na própria Plataforma Lattes.
+Cole o endereço do seu currículo (por exemplo, `lattes.cnpq.br/1234567890123456`) ou só o ID e clique em **Buscar currículo**. O construtor busca a parte pública do currículo pelo navegador, diretamente na Plataforma Lattes ou pelo proxy configurado. Também serve o currículo em XML que você baixa na própria Plataforma Lattes.
 
-> **Atenção: a busca é experimental.** Ela usa a API que alimenta a página nova do Lattes. Essa API não é pública nem documentada pelo CNPq e pode mudar ou deixar de aceitar pedidos de outros sites sem aviso. Se a busca falhar, baixe o currículo em XML na Plataforma Lattes e use **Tenho um arquivo**.
+> **Atenção: a busca é experimental.** Ela usa a API interna que alimenta a página nova do Lattes. Como o CNPq bloqueia a origem do GitHub Pages, o endereço de um proxy Cloudflare pode ser configurado em `js/lattes-xml.js`; veja `cloudflare-worker/README.md`. Sem proxy, o PageLattes tenta o acesso direto e oferece a importação do XML quando ele falha. A API pode mudar ou deixar de aceitar pedidos sem aviso.
 
 ![Etapa Lattes: o campo para o endereço ou o ID do currículo](prints/lattes.png)
 
@@ -131,7 +131,7 @@ O site sai também com uma aba **CV**: o mesmo conteúdo, num currículo em form
 
 ## Seus dados ficam com você
 
-O construtor roda inteiro no seu navegador: ele busca o currículo direto na Plataforma Lattes, e o currículo, a foto e os textos não são enviados a servidor nenhum. O e-mail do currículo não é trazido; você escreve o que quiser mostrar. O site mostra só o que já está público no seu Lattes, e só o que você escolheu mostrar.
+O construtor roda no seu navegador. A busca automática consulta a parte pública do currículo diretamente no CNPq ou por um proxy Cloudflare configurado pelo mantenedor; o código do proxy não grava os currículos. A foto, os textos e as demais escolhas continuam no navegador, e a importação do XML é inteiramente local. O e-mail do currículo não é trazido; você escreve o que quiser mostrar. O site mostra só o que já está público no seu Lattes, e só o que você escolheu mostrar.
 
 O PageLattes é um projeto independente, sem vínculo com o CNPq ou com a Plataforma Lattes.
 
@@ -153,7 +153,7 @@ npm run test:browser
 npm run test:all
 ```
 
-O primeiro comando executa os testes de unidade, sem dependências. O segundo executa os testes no navegador; antes dele, rode `npm ci --prefix prints` para instalar o Puppeteer. Os testes procuram Chrome ou Edge instalado; para usar outro executável, indique o caminho na variável de ambiente `CHROME`. O terceiro comando executa as duas suítes.
+O primeiro comando executa os testes de unidade e do Worker, sem dependências. O segundo executa os testes no navegador; antes dele, rode `npm ci --prefix prints` para instalar o Puppeteer. Os testes procuram Chrome ou Edge instalado; para usar outro executável, indique o caminho na variável de ambiente `CHROME`. O terceiro comando executa as duas suítes.
 
 ### Onde está cada coisa
 
@@ -161,7 +161,8 @@ O primeiro comando executa os testes de unidade, sem dependências. O segundo ex
 | --- | --- |
 | `index.html`, `css/construtor.css` | A casca do construtor. O visual é preto e branco de propósito, para não se confundir com as cores do site em construção. |
 | `js/app.js` | As telas, o estado e o fluxo entre as etapas. O progresso fica no `localStorage`. |
-| `js/lattes-xml.js` | Busca o currículo na API que alimenta a página do Lattes (`busca-cv-lattes-api.cnpq.br`, desde 2026) e lê o XML no formato oficial do CNPq, o mesmo do arquivo que o dono do currículo baixa. A saída é a mesma do leitor da página antiga. A API não é pública nem documentada, e o uso dela aqui é experimental: se mudar ou fechar, o XML baixado continua servindo. |
+| `js/lattes-xml.js` | Busca o currículo na API interna que alimenta a página do Lattes (`busca-cv-lattes-api.cnpq.br`, desde 2026) e lê o XML no formato oficial do CNPq, o mesmo do arquivo que o dono do currículo baixa. Se `PROXY` estiver configurado, tenta primeiro o Worker e depois o acesso direto. A saída é a mesma do leitor da página antiga. Se a API mudar ou fechar, o XML baixado continua servindo. |
+| `cloudflare-worker/` | Proxy opcional e restrito para contornar o bloqueio de origem do GitHub Pages. O `wrangler.toml` define as origens autorizadas; o README da pasta explica a publicação e a configuração. |
 | `js/lattes.js` | O leitor da página do Lattes salva pelo navegador, de antes de 2026, e as utilidades de texto que os dois leitores dividem. Foi construído e testado sobre páginas reais de currículos, de perfis variados. |
 | `js/site.js` | Gera o HTML do site final. As escolhas vão embutidas num `<script type="application/json">`, que é o que a etapa Atualizar relê. |
 | `js/cv.js` | O currículo em formato neutro: monta, a partir do conteúdo do site, o modelo que vira a aba CV (HTML) e o PDF. |

@@ -158,3 +158,26 @@ test('fluxo: revisão, download com PDF, reabertura e site móvel', { timeout: 4
   assert.ok(mobile.semRolagemHorizontal);
   assert.ok(mobile.linksDoi >= 1);
 });
+
+test('busca bloqueada: explica a falha e abre a alternativa de importar XML', { timeout: 30000 }, async t => {
+  const page = await paginaComEstado(t);
+  await page.setRequestInterception(true);
+  page.on('request', request => {
+    if (request.url().startsWith('https://busca-cv-lattes-api.cnpq.br/')) {
+      request.respond({ status: 403, body: 'Forbidden' });
+    } else {
+      request.continue();
+    }
+  });
+
+  await page.click('button[data-ir="lattes"]');
+  await page.waitForSelector('#id-lattes');
+  await page.$eval('#id-lattes', input => { input.value = ''; });
+  await page.type('#id-lattes', '1234567890123456');
+  await page.click('#buscar-lattes button[type="submit"]');
+  await page.waitForFunction(() => {
+    const erro = document.querySelector('.erro');
+    const detalhes = document.querySelector('.outras-formas');
+    return erro && !erro.hidden && /Tenho um arquivo/.test(erro.textContent) && detalhes && detalhes.open;
+  });
+});

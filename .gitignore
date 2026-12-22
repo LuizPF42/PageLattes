@@ -6,3 +6,6 @@ node_modules/
 .teste-*/
 .DS_Store
 Thumbs.db
+# Arquivos locais do Cloudflare e possíveis segredos
+.wrangler/
+.dev.vars

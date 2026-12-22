@@ -78,3 +78,72 @@ test('PDF gerado: cabeçalho, página e endereço embutido válidos', async () =
   assert.deepEqual(bytes, Buffer.from(pdf.bytes));
   assert.equal(Pdf.base64(pdf.bytes), pdf.href.split(',')[1]);
 });
+
+function fetchCurriculoFalso(chamadas, falharProxy = false) {
+  return async url => {
+    chamadas.push(url);
+    if (falharProxy && url.startsWith('https://proxy.example/')) throw new TypeError('proxy indisponível');
+    if (url.endsWith('/estrutura')) {
+      return new Response(JSON.stringify({
+        cvdoc: JSON.stringify({
+          'NUMERO-IDENTIFICADOR': '1234567890123456',
+          'DADOS-GERAIS': { 'NOME-COMPLETO': 'Pessoa Proxy' },
+        }),
+      }), { status: 200 });
+    }
+    if (url.includes('/secao.xml?secao=dados-gerais')) {
+      return new Response('<DADOS-GERAIS NOME-COMPLETO="Pessoa Proxy" NOME-EM-CITACOES-BIBLIOGRAFICAS="PESSOA, P."/>', { status: 200 });
+    }
+    return new Response(null, { status: 204 });
+  };
+}
+
+test('busca Lattes: usa o proxy configurado para estrutura e seções', async () => {
+  const chamadas = [];
+  const dados = await LattesXml.buscar('1234567890123456', {
+    proxy: 'https://proxy.example',
+    fetch: fetchCurriculoFalso(chamadas),
+    lerXml: () => ({ perfil: { nome: 'Pessoa Proxy' } }),
+  });
+  assert.equal(dados.perfil.nome, 'Pessoa Proxy');
+  assert.equal(chamadas.length, 1 + LattesXml.PARTES.length);
+  assert.ok(chamadas.every(url => url.startsWith('https://proxy.example/1234567890123456/')));
+});
+
+test('busca Lattes: tenta acesso direto quando o proxy falha', async () => {
+  const chamadas = [];
+  const dados = await LattesXml.buscar('1234567890123456', {
+    proxy: 'https://proxy.example',
+    fetch: fetchCurriculoFalso(chamadas, true),
+    lerXml: () => ({ perfil: { nome: 'Pessoa Proxy' } }),
+  });
+  assert.equal(dados.perfil.nome, 'Pessoa Proxy');
+  assert.ok(chamadas.some(url => url.startsWith('https://proxy.example/')));
+  assert.ok(chamadas.some(url => url.startsWith(LattesXml.API)));
+});
+
+test('busca Lattes: identifica bloqueio de origem para oferecer o XML', async () => {
+  await assert.rejects(
+    LattesXml.buscar('1234567890123456', {
+      proxy: '',
+      fetch: async () => new Response(null, { status: 403 }),
+    }),
+    erro => erro.codigo === 'bloqueio' && erro.amigavel,
+  );
+});
+
+test('busca Lattes: informa limite de requisições sem cair no acesso direto', async () => {
+  const chamadas = [];
+  await assert.rejects(
+    LattesXml.buscar('1234567890123456', {
+      proxy: 'https://proxy.example',
+      fetch: async url => {
+        chamadas.push(url);
+        return new Response(null, { status: 429 });
+      },
+    }),
+    erro => erro.codigo === 'limite' && erro.amigavel,
+  );
+  assert.equal(chamadas.length, 1);
+  assert.ok(chamadas[0].startsWith('https://proxy.example/'));
+});
