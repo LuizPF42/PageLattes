@@ -48,6 +48,8 @@ const CBPF = 'https://www.gov.br/cbpf';
 
 // Um visual por print. O que não estiver aqui fica no padrão do construtor.
 const ESTILOS = {
+  // O da tela de Aparência: o mesmo visual dos prints antigos, agora já com o currículo na prévia.
+  aparencia: { fundo: 'creme', acento: '#374151', fonteTitulo: 'inter', fonteTexto: 'inter', estrutura: 'topo', foto: 'redonda' },
   classico: { fundo: 'creme', acento: '#8a4b16', fonteTitulo: 'source-serif', fonteTexto: 'source-serif', estrutura: 'lateral', foto: 'redonda' },
   datilografado: { fundo: 'branco', acento: '#374151', fonteTitulo: 'inconsolata', fonteTexto: 'inconsolata', estrutura: 'central', foto: 'retangular', fotoProporcao: 0.8, fotoLargura: 170, alinhamento: 'esquerda' },
   moderno: { fundo: 'cinza', acento: '#2563eb', fonteTitulo: 'inter', fonteTexto: 'inter', estrutura: 'topo', foto: 'redonda', alinhamento: 'esquerda' },
@@ -235,7 +237,6 @@ async function main() {
     }, { timeout: 15000 });
     await pausa(500);
   };
-  const escolher = async seletor => { await page.click(seletor); await pausa(400); };
 
   // O avatar vira PNG pelo próprio Chrome.
   await page.setContent(`<body style="margin:0">${AVATAR}</body>`);
@@ -305,16 +306,9 @@ async function main() {
   };
 
   // ----- telas que não dependem de conteúdo, no fluxo de quem começa -----
+  // A primeira tela é a do Lattes (etapa 1).
   await page.goto(BASE, { waitUntil: 'networkidle0' });
-  await page.waitForSelector('#app .cartao');
-  await page.type('input[data-perfil="nome"]', NOME);
-  await escolher('label.opcao-fundo:has(input[value="creme"])');
-  await escolher('label.opcao-cor:has(input[value="#374151"])');
-  await escolher('label.opcao-estrutura:has(input[value="topo"])');
-  await esperarPrevia();
-  await print('aparencia');
-
-  await ir('lattes');
+  await page.waitForSelector('#id-lattes');
   await print('lattes', 'cartao');
   await page.click('[data-acao="sem-lattes"]'); // libera a etapa de publicar, para o guia da primeira vez
   await page.waitForSelector('#app .cartao');
@@ -324,6 +318,12 @@ async function main() {
   await print('atualizar', 'cartao');
 
   // ----- o currículo de demonstração, num visual por print -----
+  // A Aparência vem depois do Lattes, então a prévia já mostra o currículo trazido.
+  await reabrir('aparencia');
+  await ir('aparencia');
+  await esperarPrevia();
+  await print('aparencia');
+
   await reabrir('classico');
   await page.click('[data-acao="voltar-conteudo"]');
   await page.waitForSelector('#nome');
