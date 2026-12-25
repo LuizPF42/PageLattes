@@ -110,7 +110,7 @@
     'Trocar o modelo redefine estes ajustes e coloca o menu no topo. O resumo reúne interesses e formação.': 'Changing templates resets these settings and places the menu at the top. The summary includes interests and education.',
     'Foto': 'Photo',
     'Sua foto aparece na prévia ao lado.': 'Your photo appears in the preview beside this.',
-    'Uma foto sua, de preferência quadrada ou em retrato.': 'A photo of you, ideally square or portrait.',
+    'O ícone mostra onde sua foto vai aparecer. Sem foto, o site fica sem o ícone.': 'The icon shows where your photo will appear. If you skip the photo, the icon will be omitted from your site.',
     'Tirar a foto': 'Remove the photo',
     'Na revisão, arraste a foto dentro da moldura para enquadrar, e o canto para ampliar ou reduzir.': 'In the review step, drag the photo inside the frame to reframe it, and its corner to zoom in or out.',
     'Arraste para ampliar ou reduzir a foto': 'Drag to zoom the photo in or out',
@@ -1047,7 +1047,7 @@
             <div class="foto-aparencia">
               ${htmlFoto()}
               <div class="foto-texto">
-                <p>${estado.perfil.foto ? _('Sua foto aparece na prévia ao lado.') : _('Uma foto sua, de preferência quadrada ou em retrato.')}</p>
+                <p>${estado.perfil.foto ? _('Sua foto aparece na prévia ao lado.') : _('O ícone mostra onde sua foto vai aparecer. Sem foto, o site fica sem o ícone.')}</p>
                 ${estado.perfil.foto ? `<button type="button" class="link" data-acao="remover-foto">${_('Tirar a foto')}</button>` : ''}
               </div>
             </div>
@@ -1055,7 +1055,7 @@
               ${Tema.FOTOS.map(f => `
               <label class="opcao-estrutura">
                 <input type="radio" name="foto" value="${f.id}" data-aparencia="foto" class="invisivel"${ap.foto === f.id ? ' checked' : ''}>
-                ${formatoFoto(f.id)}<span>${esc(_(f.nome))}</span>
+                ${iconeFoto(f.id === 'retangular', true)}<span>${esc(_(f.nome))}</span>
               </label>`).join('')}
             </div>
             <p class="dica">${_('Na revisão, arraste a foto dentro da moldura para enquadrar, e o canto para ampliar ou reduzir.')}</p>
@@ -1176,12 +1176,31 @@
     return `<svg class="miniatura" viewBox="0 0 64 44" aria-hidden="true">${partes[id]}</svg>`;
   }
 
-  function formatoFoto(id) {
-    const forma = {
-      redonda: '<circle cx="32" cy="22" r="15"/>',
-      retangular: '<rect x="10" y="9" width="44" height="28" rx="3"/>',
-    }[id];
-    return `<svg class="miniatura" viewBox="0 0 64 44" aria-hidden="true"><g class="forte">${forma}</g></svg>`;
+  // A mesma silhueta do símbolo do PageLattes, sem as iniciais.
+  function iconeFoto(retangular, miniatura = false) {
+    const moldura = retangular
+      ? '<rect x="-25" width="150" height="100" rx="5"/>'
+      : '<circle cx="50" cy="50" r="50"/>';
+    const caixa = miniatura ? '-50 -19 200 138' : retangular ? '-25 0 150 100' : '0 0 100 100';
+    return `<svg aria-hidden="true" viewBox="${caixa}" ${miniatura ? 'class="miniatura"' : 'width="100%" height="100%" style="display:block"'}>
+      <g class="forte" fill="var(--acento)">${moldura}</g>
+      <g fill="var(--fundo)">
+        <ellipse cx="50" cy="44" rx="36" ry="30"/>
+        <ellipse cx="51" cy="85" rx="15" ry="18"/>
+      </g>
+    </svg>`;
+  }
+
+  function mostrarFotoExemplo(doc) {
+    if (estado.etapa !== 'aparencia' || estado.perfil.foto) return;
+    for (const perfil of doc.querySelectorAll('.perfil')) {
+      const exemplo = doc.createElement('div');
+      exemplo.className = 'foto foto-exemplo';
+      exemplo.setAttribute('aria-hidden', 'true');
+      exemplo.style.cssText = 'overflow:hidden;border:0;box-shadow:none;background:var(--acento);display:grid;place-items:center';
+      exemplo.innerHTML = iconeFoto(estado.aparencia.foto === 'retangular');
+      perfil.prepend(exemplo);
+    }
   }
 
   // Só avisa quando o escurecimento é visível; ajustes mínimos passam em silêncio.
@@ -1200,6 +1219,7 @@
     if (urlPrevia) URL.revokeObjectURL(urlPrevia);
     urlPrevia = URL.createObjectURL(new Blob([Site.html(d, estado.aparencia, { previa: true, baseFontes: BASE_FONTES, cvProprio: proprioParaSite(false) })], { type: 'text/html' }));
     iframe.onload = () => {
+      mostrarFotoExemplo(iframe.contentDocument);
       prepararFoto();
       atualizarCores();
       // Trocar de aba na prévia faz o navegador rolar também a página do construtor; desfaz isso.

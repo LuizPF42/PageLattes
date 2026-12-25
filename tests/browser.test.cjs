@@ -111,7 +111,10 @@ test('Página inicial: modelos, ajustes salvos e grade responsiva de quatro dest
   await escolher('tamanhoFoto', 'grande');
   await escolher('ordemInicio', 'antes');
   await escolher('espacamento', 'confortavel');
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('construtor-site:v1')).aparencia.espacamento === 'confortavel');
+  await page.waitForFunction(() => {
+    const ap = JSON.parse(localStorage.getItem('construtor-site:v1')).aparencia;
+    return ap.modelo === 'academico' && ap.espacamento === 'confortavel' && ap.interessesInicio === 'ocultos';
+  });
   await page.reload();
   await esperarModelo('academico');
   const valores = await page.$$eval('.ajustes-inicio select', els => els.map(el => el.value));
@@ -119,6 +122,29 @@ test('Página inicial: modelos, ajustes salvos e grade responsiva de quatro dest
   await page.click('[data-acao="restaurar-modelo"]');
   assert.deepEqual(await page.$$eval('.ajustes-inicio select', els => els.map(el => el.value)),
     ['academico', 'resumida', 'linha', 'depois', 'media', 'compacto']);
+});
+
+test('Foto de exemplo: acompanha o formato, some na revisão e dá lugar à foto enviada', { timeout: 30000 }, async t => {
+  const page = await paginaComEstado(t);
+  await page.click('[data-ir="aparencia"]');
+  const esperar = seletor => page.waitForFunction(s =>
+    !!document.querySelector('#previa')?.contentDocument?.querySelector(s), {}, seletor);
+  await esperar('.foto-redonda .foto-exemplo svg circle');
+  await page.click('label:has([data-aparencia="foto"][value="retangular"])');
+  await esperar('.foto-retangular .foto-exemplo svg rect');
+  const proporcao = await page.$eval('#previa', el => {
+    const foto = el.contentDocument.querySelector('.foto-exemplo');
+    return foto.offsetWidth / foto.offsetHeight;
+  });
+  assert.ok(Math.abs(proporcao - 1.5) < .03);
+  await page.click('[data-ir="revisao"]');
+  await esperar('.perfil');
+  assert.equal(await page.$eval('#previa', el => el.contentDocument.querySelectorAll('.foto').length), 0);
+  await page.click('[data-ir="aparencia"]');
+  await esperar('.foto-exemplo');
+  await (await page.$('[data-arquivo="foto"]')).uploadFile(path.join(root, 'favicon-64.png'));
+  await esperar('.perfil .foto[role="img"]');
+  assert.equal(await page.$eval('#previa', el => el.contentDocument.querySelectorAll('.foto-exemplo').length), 0);
 });
 
 async function esperarGravacao(page) {
