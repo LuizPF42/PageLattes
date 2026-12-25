@@ -79,7 +79,9 @@ Cole o endereço do seu currículo (por exemplo, `lattes.cnpq.br/123456789012345
 
 Em **Página inicial**, escolha um dos três modelos. **Perfil** é o padrão e mostra os destaques logo depois da apresentação. **Editorial** usa a largura da página para os cartões e oculta a formação na abertura. **Acadêmico** coloca os interesses e a formação antes dos destaques.
 
-Cada modelo começa com o menu no topo. Você pode mudar a estrutura, a ordem dos blocos, o tamanho da foto e o espaçamento. Os interesses podem aparecer em lista, em linha ou ficar ocultos. A formação resumida mostra o primeiro curso e permite expandir os detalhes. Também é possível exibir a formação detalhada ou ocultá-la na página inicial sem alterar a trajetória ou o CV.
+Cada modelo começa com o menu no topo. Você pode mudar a estrutura, a ordem dos blocos, o tamanho da foto e o espaçamento. Os interesses podem aparecer em lista, em linha ou ficar ocultos.
+
+A formação resumida mostra o primeiro curso com orientação e bolsa, quando informadas. Em **Outras formações**, o visitante pode consultar até três cursos anteriores. A opção detalhada exibe os quatro cursos de uma vez. Você também pode ocultar a formação na página inicial sem alterar a trajetória ou o CV.
 
 Selecione até quatro destaques em **Conteúdo**. Os cartões ficam em duas colunas no computador e em uma no celular. Sites anteriores com cinco destaques mantêm os cinco até você retirar um deles.
 

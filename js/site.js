@@ -150,7 +150,7 @@
     'Orientações': 'Advising',
     'CV': 'CV',
     'Destaques': 'Highlights',
-    'Mais sobre a formação': 'More about education',
+    'Outras formações': 'Other qualifications',
     'Interesses': 'Interests',
     'Seções do site': 'Site sections',
     // links do perfil (nomes próprios ficam iguais)
@@ -446,14 +446,14 @@
   }
 
   // Os títulos acadêmicos que a pessoa manteve, resumidos para o início do site:
-  // "Doutorado em Direito" / "Universidade X, 2019–2023". Até três, sem ensino médio ou cursos curtos.
+  // A primeira formação e até três anteriores, sem ensino médio ou cursos curtos.
   // Recebe as seções já no idioma do site (ver dados()).
   function resumoFormacao(secoes) {
     const s = (secoes || []).find(x => x.id === 'FormacaoAcademicaTitulacao');
     if (!s) return [];
     return s.itens
       .filter(i => i.manter && i.titulo && !/^Ensino (M[ée]dio|Fundamental)|^Curso t[ée]cnico|^Aperfei/i.test(i.titulo))
-      .slice(0, 3)
+      .slice(0, 4)
       .map(i => ({
         titulo: capsParaTitulo(i.titulo.replace(/\s*\(.*?\)\s*$/, '')),
         orientador: i.orientador || '',
@@ -899,11 +899,11 @@ ${cada(id => `.abas a[href="#${id}"]`)}{color:var(--texto);border-color:var(--ac
       f.orientador && _('Orientação: {nome}', { nome: esc(f.orientador) }),
       f.bolsa && _('Bolsista: {nome}', { nome: esc(f.bolsa) }),
     ].filter(Boolean).map(texto => `<span>${texto}</span>`).join('');
-    const lista = itens => itens.length ? `<ul>${itens.map(f => `<li>${dados(f)}${detalhes(f)}</li>`).join('')}</ul>` : '';
+    const lista = itens => `<ul>${itens.map(f => `<li>${dados(f)}${detalhes(f)}</li>`).join('')}</ul>`;
     const [primeiro, ...outros] = cursos;
-    const extra = detalhes(primeiro) + lista(outros);
-    const corpo = modo === 'detalhada' ? lista(cursos) :
-      `<ul><li>${dados(primeiro)}</li></ul>${extra ? `<details><summary>${_('Mais sobre a formação')}</summary>${extra}</details>` : ''}`;
+    const corpo = modo === 'resumida' && outros.length
+      ? `${lista([primeiro])}<details><summary>${_('Outras formações')}</summary>${lista(outros)}</details>`
+      : lista(cursos);
     return `<section class="formacao"><h2>${esc(_('Formação'))}</h2>${corpo}</section>`;
   }
 

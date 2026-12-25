@@ -46,16 +46,28 @@ test('Página inicial: padrões, formação expansível, ordem, idiomas e opçõ
   const perfil = gerar({});
   assert.match(perfil, /modelo-perfil tamanho-media espaco-confortavel estrutura-topo/);
   assert.ok(perfil.indexOf('class="selecao"') < perfil.indexOf('class="resumo-perfil"'));
-  assert.match(perfil, /Doutorado.*<details><summary>Mais sobre a formação<\/summary>.*A &amp; B.*CAPES.*Mestrado.*<\/details>/);
+  assert.match(perfil, /Doutorado.*A &amp; B.*CAPES.*<details><summary>Outras formações<\/summary><ul><li><strong>Mestrado.*<\/details>/);
+  const unica = Site.html({ ...d, formacao: d.formacao.slice(0, 1) }, {});
+  assert.match(unica, /Doutorado.*A &amp; B.*CAPES/);
+  assert.doesNotMatch(unica, /<summary>Outras formações/);
   const academico = gerar({ modelo: 'academico', idioma: 'en', layout: 'pagina' });
   assert.ok(academico.indexOf('class="resumo-perfil"') < academico.indexOf('class="selecao"'));
   assert.match(academico, /interesses-linha/);
-  assert.match(academico, /<summary>More about education<\/summary>/);
+  assert.match(academico, /<summary>Other qualifications<\/summary>/);
   assert.doesNotMatch(gerar({ modelo: 'editorial', interessesInicio: 'ocultos' }), /class="resumo-perfil"/);
   assert.match(gerar({ formacaoInicio: 'detalhada' }), /Doutorado<\/strong><span>Orientação: A &amp; B/);
   assert.equal(Tema.normalizar({ modelo: '__proto__', tamanhoFoto: 'xxx' }).tamanhoFoto, 'media');
   d.destaques = Array(5).fill(d.destaques[0]);
   assert.equal(gerar({}).match(/class="destaque"/g).length, 5);
+});
+
+test('Formação: até três cursos adicionais na página inicial, sem limitar a trajetória', () => {
+  const e = estado();
+  const itens = Array.from({ length: 5 }, (_, i) => ({ titulo: 'Curso ' + i, manter: true, periodo: String(2026 - i) }));
+  e.secoes.unshift({ id: 'FormacaoAcademicaTitulacao', titulo: 'Formação acadêmica/titulação', tipo: 'lista', itens });
+  const d = Site.dados(e);
+  assert.deepEqual(d.formacao.map(f => f.titulo), ['Curso 0', 'Curso 1', 'Curso 2', 'Curso 3']);
+  assert.equal(d.secoes[0].itens.length, 5);
 });
 
 test('HTML final: escapa conteúdo, restringe URL e protege o JSON de reabertura', () => {
