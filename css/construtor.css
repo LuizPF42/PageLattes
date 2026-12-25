@@ -340,6 +340,9 @@ body.total main { padding-bottom: 5rem; }
   color: var(--texto); font: inherit;
 }
 
+.ajustes-inicio { display: grid; gap: .6rem; }
+.ajustes-inicio .ajuste { justify-content: space-between; flex-wrap: wrap; }
+.ajustes-inicio select { width: 11rem; max-width: 100%; }
 .palco { display: flex; justify-content: center; }
 .quadro { position: relative; }
 .moldura-revisao {

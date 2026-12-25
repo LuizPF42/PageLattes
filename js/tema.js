@@ -149,7 +149,20 @@
   ];
   const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
 
-  const PADRAO = { fundo: 'branco', acento: '#0f766e', fonteTitulo: 'inter', fonteTexto: 'inter', layout: 'abas', estrutura: 'lateral', foto: 'redonda', referencias: 'simples', alinhamento: 'justificado', escuro: 'automatico', idioma: 'pt', cv: 'sim' };
+  const MODELOS = {
+    perfil: { formacaoInicio: 'resumida', interessesInicio: 'lista', ordemInicio: 'antes', tamanhoFoto: 'media', espacamento: 'confortavel' },
+    editorial: { formacaoInicio: 'oculta', interessesInicio: 'linha', ordemInicio: 'antes', tamanhoFoto: 'pequena', espacamento: 'confortavel' },
+    academico: { formacaoInicio: 'resumida', interessesInicio: 'linha', ordemInicio: 'depois', tamanhoFoto: 'media', espacamento: 'compacto' },
+  };
+  const INICIO = {
+    modelo: ['Modelo', { perfil: 'Perfil', editorial: 'Editorial', academico: 'Acadêmico' }],
+    formacaoInicio: ['Formação', { resumida: 'Resumida', detalhada: 'Detalhada', oculta: 'Oculta' }],
+    interessesInicio: ['Interesses', { lista: 'Lista', linha: 'Em linha', ocultos: 'Ocultos' }],
+    ordemInicio: ['Destaques', { antes: 'Antes do resumo', depois: 'Depois do resumo' }],
+    tamanhoFoto: ['Tamanho da foto', { pequena: 'Pequena', media: 'Média', grande: 'Grande' }],
+    espacamento: ['Espaçamento', { compacto: 'Compacto', confortavel: 'Confortável' }],
+  };
+  const PADRAO = { fundo: 'branco', acento: '#0f766e', fonteTitulo: 'inter', fonteTexto: 'inter', layout: 'abas', estrutura: 'topo', modelo: 'perfil', ...MODELOS.perfil, foto: 'redonda', referencias: 'simples', alinhamento: 'justificado', escuro: 'automatico', idioma: 'pt', cv: 'sim' };
 
   // Idioma dos rótulos e textos fixos do site gerado (abas, "Destaques", rodapé...). Não há tradução
   // automática: o conteúdo vindo do Lattes ou escrito pela pessoa fica como está, a não ser o que ela
@@ -208,6 +221,11 @@
       ap.foto = 'retangular';
       if (!ap.fotoProporcao) ap.fotoProporcao = 1;
     }
+    const modelo = typeof ap.modelo === 'string' && Object.hasOwn(MODELOS, ap.modelo) ? ap.modelo : PADRAO.modelo;
+    const inicio = { modelo, ...MODELOS[modelo] };
+    for (const campo of Object.keys(MODELOS[modelo])) {
+      if (typeof ap[campo] === 'string' && Object.hasOwn(INICIO[campo][1], ap[campo])) inicio[campo] = ap[campo];
+    }
     const valido = (lista, v) => lista.some(x => x.id === v);
     const texto = FAMILIAS.filter(f => !f.soTitulos);
     const numero = (v, [min, max]) => (typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, v)) : null);
@@ -217,6 +235,7 @@
       fonteTitulo: valido(FAMILIAS, ap.fonteTitulo) ? ap.fonteTitulo : PADRAO.fonteTitulo,
       fonteTexto: valido(texto, ap.fonteTexto) ? ap.fonteTexto : PADRAO.fonteTexto,
       layout: valido(LAYOUTS, ap.layout) ? ap.layout : PADRAO.layout,
+      ...inicio,
       estrutura: valido(ESTRUTURAS, ap.estrutura) ? ap.estrutura : PADRAO.estrutura,
       foto: valido(FOTOS, ap.foto) ? ap.foto : PADRAO.foto,
       referencias: valido(REFERENCIAS, ap.referencias) ? ap.referencias : PADRAO.referencias,
@@ -224,7 +243,7 @@
       escuro: valido(ESCURO, ap.escuro) ? ap.escuro : PADRAO.escuro,
       idioma: valido(IDIOMAS, ap.idioma) ? ap.idioma : PADRAO.idioma,
       cv: valido(CVS, ap.cv) ? ap.cv : PADRAO.cv,
-      fotoLargura: numero(ap.fotoLargura, FOTO_LARGURA),     // null: tamanho padrão da estrutura
+      fotoLargura: numero(ap.fotoLargura, FOTO_LARGURA),     // null: usa tamanhoFoto
       fotoProporcao: numero(ap.fotoProporcao, FOTO_PROPORCAO), // null: 3:2
       // Enquadramento: ponto da imagem que fica no centro do recorte, em % (null: 50% 30%, rosto no alto).
       fotoX: numero(ap.fotoX, [0, 100]),
@@ -266,6 +285,7 @@
       'color-scheme': modo === 'escuro' ? 'dark' : 'light',
       '--fundo': paleta.fundo,
       '--superficie': paleta.superficie,
+      '--cartao': modo === 'claro' && ap.fundo === 'cinza' ? '#ffffff' : paleta.superficie,
       '--texto': paleta.texto,
       '--suave': paleta.suave,
       '--borda': paleta.borda,
@@ -423,7 +443,7 @@
 
   return {
     FUNDOS, ACENTOS, FAMILIAS, COMBINACOES, ESTRUTURAS, FOTOS, FOTO_LARGURA, FOTO_ZOOM, FOTO_PROPORCOES, LAYOUTS, CVS, REFERENCIAS, ALINHAMENTOS, ESCURO, IDIOMAS, PADRAO,
-    normalizar, combinacaoAtual, familia, nome, descricao, variaveis, css, pilha,
+    MODELOS, INICIO, normalizar, combinacaoAtual, familia, nome, descricao, variaveis, css, pilha,
     cssFontes, cssFontesEmbutidas, carregarFontes, corValida, contraste,
   };
 });

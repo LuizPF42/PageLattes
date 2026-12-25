@@ -150,6 +150,7 @@
     'Orientações': 'Advising',
     'CV': 'CV',
     'Destaques': 'Highlights',
+    'Mais sobre a formação': 'More about education',
     'Interesses': 'Interests',
     'Seções do site': 'Site sections',
     // links do perfil (nomes próprios ficam iguais)
@@ -605,9 +606,9 @@
     // Em página única, o CV fica no fim só como botão: o currículo inteiro repetiria a página.
     const conteudo = abas
       ? abas.map(a => `<div class="aba aba-${a.id}">${a.html}</div>`).join('')
-      : (ap.estrutura === 'topo' ? apresentacao(d) : inicio(d)) + renderizarSecoes(d.secoes, ap.referencias === 'completas', d.nome, 'pagina') +
+      : inicio(d, ap) + renderizarSecoes(d.secoes, ap.referencias === 'completas', d.nome, 'pagina') +
         (temCv(d, ap, opcoes) ? htmlCv(d, ap, opcoes, false) : '');
-    const classes = ['site', `estrutura-${ap.estrutura}`, `foto-${ap.foto}`, abas ? 'com-abas' : ''].join(' ');
+    const classes = ['site', `modelo-${ap.modelo}`, `tamanho-${ap.tamanhoFoto}`, `espaco-${ap.espacamento}`, `estrutura-${ap.estrutura}`, `foto-${ap.foto}`, abas ? 'com-abas' : ''].join(' ');
 
     let corpo;
     if (ap.estrutura === 'topo') {
@@ -817,11 +818,6 @@ var vazio=grp.querySelector('.filtro-vazio');if(vazio)vazio.hidden=!q||totalVis>
     </header>`;
   }
 
-  // Estrutura "menu no topo": perfil à esquerda e o texto à direita, separados por uma linha.
-  function apresentacao(d) {
-    return `<div class="apresentacao">${perfil(d)}<div class="apresentacao-texto">${inicio(d)}</div></div>`;
-  }
-
   function rodape(d) {
     const partes = [
       d.atualizadoEm ? _('Informações do Currículo Lattes, atualizado em {data}.', { data: esc(d.atualizadoEm) }) : '',
@@ -834,7 +830,7 @@ var vazio=grp.querySelector('.filtro-vazio');if(vazio)vazio.hidden=!q||totalVis>
   function montarAbas(d, ap, opcoes) {
     const completas = ap.referencias === 'completas';
     const abas = [];
-    const htmlInicio = ap.estrutura === 'topo' ? apresentacao(d) : inicio(d);
+    const htmlInicio = inicio(d, ap);
     if (htmlInicio.trim()) abas.push({ id: 'inicio', nome: _('Início'), html: htmlInicio });
     for (const a of ABAS) {
       const secoes = d.secoes.filter(s => s.aba === a.id);
@@ -896,28 +892,41 @@ ${cada(id => `.aba-${id}`)}{display:block}
 ${cada(id => `.abas a[href="#${id}"]`)}{color:var(--texto);border-color:var(--acento)}`;
   }
 
-  // Logo abaixo da apresentação: interesses e formação lado a lado, como um cartão de visitas.
-  function resumoPerfil(d) {
-    const interesses = d.interesses && d.interesses.length;
-    const formacao = d.formacao && d.formacao.length;
-    if (!interesses && !formacao) return '';
-    return `
-  <div class="resumo-perfil">
-    ${interesses ? `<section class="interesses"><h2>${esc(_('Interesses'))}</h2><ul>${d.interesses.map(i => `<li>${esc(i)}</li>`).join('')}</ul></section>` : ''}
-    ${formacao ? `<section class="formacao"><h2>${esc(_('Formação'))}</h2><ul>${d.formacao.map(f => `<li><strong>${esc(f.titulo)}</strong>${f.onde ? `<span>${esc(f.onde)}</span>` : ''}${f.orientador ? `<span>${_('Orientação: {nome}', { nome: esc(f.orientador) })}</span>` : ''}${f.bolsa ? `<span>${_('Bolsista: {nome}', { nome: esc(f.bolsa) })}</span>` : ''}</li>`).join('')}</ul></section>` : ''}
-  </div>`;
+  function formacaoInicio(cursos, modo) {
+    if (!cursos?.length || modo === 'oculta') return '';
+    const dados = f => `<strong>${esc(f.titulo)}</strong>${f.onde ? `<span>${esc(f.onde)}</span>` : ''}`;
+    const detalhes = f => [
+      f.orientador && _('Orientação: {nome}', { nome: esc(f.orientador) }),
+      f.bolsa && _('Bolsista: {nome}', { nome: esc(f.bolsa) }),
+    ].filter(Boolean).map(texto => `<span>${texto}</span>`).join('');
+    const lista = itens => itens.length ? `<ul>${itens.map(f => `<li>${dados(f)}${detalhes(f)}</li>`).join('')}</ul>` : '';
+    const [primeiro, ...outros] = cursos;
+    const extra = detalhes(primeiro) + lista(outros);
+    const corpo = modo === 'detalhada' ? lista(cursos) :
+      `<ul><li>${dados(primeiro)}</li></ul>${extra ? `<details><summary>${_('Mais sobre a formação')}</summary>${extra}</details>` : ''}`;
+    return `<section class="formacao"><h2>${esc(_('Formação'))}</h2>${corpo}</section>`;
   }
 
-  function inicio(d) {
-    return `
-  ${d.bio ? `<section class="sobre">${paragrafos(d.bio)}</section>` : ''}
-  ${resumoPerfil(d)}
-  ${blocoDisponibilidade(d)}
-  ${d.destaques.length ? `
-  <section>
+  function resumoPerfil(d, ap) {
+    const interesses = ap.interessesInicio !== 'ocultos' && d.interesses?.length
+      ? `<section class="interesses interesses-${ap.interessesInicio}"><h2>${esc(_('Interesses'))}</h2><ul>${d.interesses.map(i => `<li>${esc(i)}</li>`).join('')}</ul></section>` : '';
+    const formacao = formacaoInicio(d.formacao, ap.formacaoInicio);
+    return interesses || formacao ? `<div class="resumo-perfil">${interesses}${formacao}</div>` : '';
+  }
+
+  function inicio(d, ap) {
+    const bio = d.bio ? `<section class="sobre">${paragrafos(d.bio)}</section>` : '';
+    const resumo = resumoPerfil(d, ap);
+    const destaques = d.destaques.length ? `
+  <section class="selecao">
     <h2>${esc(_('Destaques'))}</h2>
     <ol class="destaques">${d.destaques.map(destaque).join('')}</ol>
-  </section>` : ''}`;
+  </section>` : '';
+    const blocos = (ap.ordemInicio === 'antes' ? destaques + resumo : resumo + destaques) + blocoDisponibilidade(d);
+    if (ap.estrutura !== 'topo') return bio + blocos;
+    const editorial = ap.modelo === 'editorial';
+    const texto = editorial ? bio : bio + blocos;
+    return `<div class="apresentacao">${perfil(d)}${texto ? `<div class="apresentacao-texto">${texto}</div>` : ''}</div>${editorial ? blocos : ''}`;
   }
 
   function nomeArquivoFoto(nome) {
@@ -1386,21 +1395,26 @@ body{margin:0}
 a{color:var(--acento-texto);text-decoration-thickness:1px;text-underline-offset:.18em}
 a:hover{text-decoration-thickness:2px}
 a:focus-visible{outline:2px solid var(--acento);outline-offset:2px;border-radius:3px}
-.pagina{max-width:1360px;margin:0 auto;padding:clamp(2rem,6vw,4.5rem) clamp(1.25rem,4vw,3rem) 2.5rem}
+.site{--intervalo:1.9rem;--recuo:clamp(1.4rem,3vw,2.4rem);overflow-wrap:anywhere}
+.espaco-compacto{--intervalo:1.2rem;--recuo:1.25rem}
+.tamanho-pequena{--retrato:108px}
+.tamanho-media{--retrato:164px}
+.tamanho-grande{--retrato:214px}
+.pagina{max-width:1360px;margin:0 auto;padding:var(--recuo) clamp(1.25rem,4vw,3rem) 2.5rem}
 h1,h2{font-family:var(--fonte-titulo);font-weight:var(--peso-titulo);letter-spacing:var(--espaco-titulo);line-height:1.15;margin:0}
 h1{font-size:clamp(2rem,5vw,2.6rem)}
 h2{display:flex;align-items:center;gap:.65rem;margin-bottom:1rem;font-size:1.4rem}
 h2::before{content:"";flex:none;width:1rem;height:.22rem;border-radius:2px;background:var(--acento)}
+.perfil-texto,.links li{min-width:0}
 .perfil{display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem}
-/* Foto: --foto-largura e --foto-proporcao existem só se a pessoa ajustou o tamanho na revisão;
-   senão valem os padrões de cada estrutura. Nunca passa da largura disponível. */
+/* O ajuste em pixels na revisão tem prioridade sobre o tamanho do modelo. */
 .foto{flex:none;display:block;max-width:100%;height:auto;background:var(--foto-src) var(--foto-posicao,50% 30%)/var(--foto-tamanho,cover) no-repeat var(--superficie)}
 .idioma-site{display:inline-flex;gap:.1rem;margin-bottom:.7rem;padding:.15rem;border:1px solid var(--borda);border-radius:999px;background:var(--superficie)}
 .idioma-site button{padding:.15rem .6rem;border:0;border-radius:999px;background:none;color:var(--suave);font:inherit;font-size:.76rem;font-weight:700;letter-spacing:.04em;cursor:pointer}
 .idioma-site button[aria-pressed="true"]{background:var(--acento);color:var(--sobre-acento)}
 .barra-topo .idioma-site{margin:0 0 0 1rem}
-.foto-redonda .foto{width:var(--foto-largura,120px);aspect-ratio:1;border-radius:50%;border:4px solid var(--fundo);box-shadow:0 0 0 2px var(--acento)}
-.foto-retangular .foto{width:var(--foto-largura,200px);aspect-ratio:var(--foto-proporcao,1.5);border-radius:6px}
+.foto-redonda .foto{width:var(--foto-largura,var(--retrato));aspect-ratio:1;border-radius:50%;border:4px solid var(--fundo);box-shadow:0 0 0 2px var(--acento)}
+.foto-retangular .foto{width:var(--foto-largura,calc(var(--retrato) * 1.5));aspect-ratio:var(--foto-proporcao,1.5);border-radius:6px}
 .subtitulo{margin:.45rem 0 0;color:var(--suave);font-size:1.05rem}
 .links{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.15rem 0 0;padding:0;list-style:none}
 .links a{display:inline-block;padding:.35rem .95rem;border:1px solid var(--borda);border-radius:999px;background:var(--fundo);color:var(--acento-texto);font-size:.88rem;font-weight:600;text-decoration:none}
@@ -1410,7 +1424,7 @@ h2::before{content:"";flex:none;width:1rem;height:.22rem;border-radius:2px;backg
 .sobre p{margin:0 0 1em}
 .sobre p,.destaque-texto{text-align:var(--alinhamento,start)}
 section{margin-top:3.25rem}
-.resumo-perfil{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1.5rem 3rem;max-width:46em;margin-top:2.25rem}
+.resumo-perfil{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--intervalo);margin-top:var(--intervalo)}
 .resumo-perfil section{margin-top:0}
 .resumo-perfil h2{font-size:1.1rem;margin-bottom:.6rem}
 .resumo-perfil ul{margin:0;padding:0;list-style:none}
@@ -1418,11 +1432,22 @@ section{margin-top:3.25rem}
 .interesses li::before{content:"";position:absolute;left:0;top:.72em;width:.45rem;height:.45rem;border-radius:50%;background:var(--acento)}
 .formacao li{display:flex;flex-direction:column;padding:.3rem 0}
 .formacao li strong{font-weight:600}
-.formacao li span{color:var(--suave);font-size:.92rem}
-.resumo-perfil+section{margin-top:2.5rem}
+.formacao span{display:block;color:var(--suave);font-size:.92rem}
+.formacao summary{cursor:pointer;color:var(--acento-texto);font-size:.88rem;font-weight:600}
+.interesses-linha li{display:inline;padding:0}
+.interesses-linha li::before{content:none}
+.interesses-linha li+li::before{content:" · ";position:static;background:none;color:var(--acento);font-weight:700}
+.modelo-academico .resumo-perfil{border-block:1px solid var(--borda);padding-block:1rem;font-size:.92rem}
+.sobre p:last-child{margin-bottom:0}
+.selecao,.disponibilidade{margin-top:var(--intervalo)}
+.resumo-perfil:first-child{margin-top:0}
+.espaco-compacto .destaque{padding:.85rem 1rem;gap:.3rem}
+.espaco-compacto .perfil{gap:.85rem}
+.espaco-compacto h2{margin-bottom:.65rem}
 .principal>section:first-child,.aba>section:first-child,.apresentacao-texto>section:first-child{margin-top:0}
-.destaques{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:1rem;margin:0;padding:0;list-style:none}
-.destaque{display:flex;flex-direction:column;gap:.45rem;padding:1.2rem 1.35rem;border-left:4px solid var(--acento);border-radius:4px 12px 12px 4px;background:var(--acento-fundo)}
+.destaques{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(14rem,calc(50% - .5rem))),1fr));gap:1rem;margin:0;padding:0;list-style:none}
+.destaque{display:flex;flex-direction:column;gap:.45rem;padding:1.2rem 1.35rem;border:1px solid var(--borda);border-radius:12px;background:var(--cartao)}
+.destaque:last-child:nth-child(odd){grid-column:1/-1}
 .destaque p{margin:0}
 .destaque-tipo{color:var(--acento-texto);font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .destaque-titulo{margin:0;font-family:var(--fonte-titulo);font-size:1.14rem;font-weight:var(--peso-titulo);letter-spacing:var(--espaco-titulo);line-height:1.3}
@@ -1512,12 +1537,12 @@ html:not([data-js]) .citar-copiar,html:not([data-js]) .atalhos-secao,html:not([d
 .estrutura-central .perfil{flex-direction:column;text-align:center}
 .estrutura-central .links{justify-content:center}
 .estrutura-central .abas a:first-child{margin-left:auto}.estrutura-central .abas a:last-child{margin-right:auto}
-.estrutura-central.foto-retangular .foto{width:var(--foto-largura,24rem)}
+
 
 /* estrutura "menu no topo" */
 .barra-topo{position:sticky;top:0;z-index:3;border-bottom:1px solid var(--borda);background:var(--fundo)}
-.barra-topo-conteudo{display:flex;flex-wrap:wrap;align-items:center;column-gap:2.25rem;max-width:1360px;margin:0 auto;padding:0 clamp(1.25rem,4vw,3rem)}
-.marca{padding:.95rem 0;color:var(--texto);font-family:var(--fonte-titulo);font-size:1.2rem;font-weight:var(--peso-titulo);letter-spacing:var(--espaco-titulo);text-decoration:none;white-space:nowrap}
+.barra-topo-conteudo{display:flex;flex-wrap:wrap;align-items:center;column-gap:2rem;max-width:1200px;margin:0 auto;padding:0 clamp(1.25rem,4vw,3rem)}
+.marca{padding:.95rem 0;color:var(--texto);font-family:var(--fonte-titulo);font-size:1.2rem;font-weight:var(--peso-titulo);letter-spacing:var(--espaco-titulo);text-decoration:none;margin-right:auto}
 .barra-topo .abas{position:static;margin:0;padding:0;border-bottom:0;background:none}
 .barra-topo .abas a{padding:1.05rem 0}
 .estrutura-topo .pagina{max-width:1200px}
@@ -1525,6 +1550,8 @@ html:not([data-js]) .citar-copiar,html:not([data-js]) .atalhos-secao,html:not([d
 .estrutura-topo h1{font-size:clamp(1.6rem,3vw,2rem)} /* o nome já está na barra do topo */
 .estrutura-topo .links{justify-content:center}
 .apresentacao-texto{min-width:0}
+.modelo-editorial .apresentacao .links{margin-top:.5rem;gap:.3rem .8rem}
+.modelo-editorial .apresentacao .links a{padding:0;border:0;color:var(--acento-texto);background:none;text-decoration:underline;font-size:.82rem}
 
 /* Tela larga */
 @media (min-width:920px){
@@ -1532,29 +1559,46 @@ html:not([data-js]) .citar-copiar,html:not([data-js]) .atalhos-secao,html:not([d
   .estrutura-lateral .lateral{display:block}
   .estrutura-lateral .perfil{flex-direction:column;align-items:flex-start;gap:1.25rem}
   .estrutura-lateral h1{font-size:2.2rem}
-  .estrutura-lateral.foto-redonda .foto{width:var(--foto-largura,160px)}
-  .estrutura-lateral.foto-retangular .foto{width:var(--foto-largura,100%)}
   .estrutura-lateral .abas{position:static;flex-direction:column;gap:.1rem;margin:0;padding:0;overflow:visible;border-bottom:0;background:none}
   .estrutura-lateral .abas a{margin:0;padding:.4rem 0 .4rem 1rem;border-bottom:0;border-left:2px solid transparent;font-size:1rem}
   .estrutura-lateral .rodape{grid-column:2}
-  .estrutura-central.foto-redonda .foto{width:var(--foto-largura,150px)}
-  .apresentacao{display:grid;grid-template-columns:minmax(16rem,21rem) minmax(0,1fr);align-items:start}
-  .apresentacao .perfil{margin:0;padding-right:clamp(2rem,4vw,3.5rem)}
-  .apresentacao-texto{padding-left:clamp(2rem,4vw,3.5rem);border-left:1px solid var(--borda)}
-  .estrutura-topo.foto-redonda .foto{width:var(--foto-largura,190px)}
-  .estrutura-topo.foto-retangular .foto{width:var(--foto-largura,100%)}
+  .modelo-editorial .apresentacao .perfil{flex-direction:row;text-align:left;gap:1rem}
+  .modelo-editorial .apresentacao .foto{max-width:40%}
+  .modelo-editorial .apresentacao h1{font-size:1.4rem}
+  .modelo-editorial .apresentacao .links{justify-content:start}
+  .modelo-editorial .apresentacao{grid-template-columns:35% minmax(0,1fr);padding-bottom:var(--intervalo);border-bottom:1px solid var(--borda)}
+  .modelo-editorial .apresentacao .perfil:only-child{grid-column:1/-1}
+  .modelo-editorial .destaque-titulo{font-size:1.35rem}
+  .apresentacao{display:grid;grid-template-columns:minmax(14rem,30%) minmax(0,1fr);align-items:start}
+  .apresentacao .perfil{margin:0;padding-right:clamp(1.25rem,3vw,2.75rem)}
+  .apresentacao-texto{padding-left:clamp(1.25rem,3vw,2.75rem);border-left:1px solid var(--borda)}
 }
 @media (min-width:920px) and (min-height:640px){
-  .estrutura-lateral .lateral{position:sticky;top:clamp(2rem,6vw,4.5rem)}
+  .estrutura-lateral .lateral{position:sticky;top:var(--recuo)}
+}
+@media (max-width:919px){
+  .estrutura-topo .perfil{flex-direction:row;gap:1rem;text-align:left;margin-bottom:var(--intervalo)}
+  .estrutura-topo .links{justify-content:start}
+  .estrutura-topo .foto{max-width:36%}
+  .estrutura-topo h1{font-size:1.4rem}
+  .estrutura-topo .links{margin-top:.5rem;gap:.3rem .8rem}
+  .estrutura-topo .links a,.estrutura-topo .links li:first-child a{padding:0;border:0;color:var(--acento-texto);background:none;text-decoration:underline;font-size:.82rem}
+  .barra-topo .abas{order:1;flex-basis:100%}
+  .barra-topo-conteudo{column-gap:.5rem}
+  .barra-topo .idioma-site{margin:0}
+  .barra-topo .marca{flex:1;min-width:0}
 }
 @media (max-width:600px){
+  .site{--retrato-movel:calc(var(--retrato) * .6)}
+  .site .foto{width:var(--foto-largura,var(--retrato-movel))}
+  .estrutura-topo .subtitulo{font-size:.9rem}
+  .destaques{grid-template-columns:minmax(0,1fr)}
   html{font-size:16px}
   .perfil{flex-direction:column;align-items:flex-start;gap:1.25rem}
   .estrutura-central .perfil,.estrutura-topo .perfil{align-items:center}
-  .foto-redonda .foto{width:var(--foto-largura,108px)}
-  .foto-retangular .foto{width:var(--foto-largura,100%)}
   .barra-topo .abas a{padding:.55rem 0 .7rem}
-  .marca{padding:.7rem 0 .2rem}
+  .marca{padding:.65rem 0;font-size:1rem}
+  .sobre{font-size:1rem;line-height:1.55}
   .lista li{grid-template-columns:1fr;gap:.1rem}
   /* Sem hifenização, o justificado abre buracos entre as palavras numa coluna estreita. */
   .sobre p,.destaque-texto{text-align:start}

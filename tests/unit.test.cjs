@@ -39,6 +39,25 @@ test('dados do site: só publica itens mantidos e conserva o destaque correspond
   assert.equal(d.destaques.length, 1);
 });
 
+test('Página inicial: padrões, formação expansível, ordem, idiomas e opções inválidas', () => {
+  const d = Site.dados(estado());
+  d.formacao = [{ titulo: 'Doutorado', orientador: 'A & B', bolsa: 'CAPES' }, { titulo: 'Mestrado' }];
+  const gerar = ap => Site.html(d, ap);
+  const perfil = gerar({});
+  assert.match(perfil, /modelo-perfil tamanho-media espaco-confortavel estrutura-topo/);
+  assert.ok(perfil.indexOf('class="selecao"') < perfil.indexOf('class="resumo-perfil"'));
+  assert.match(perfil, /Doutorado.*<details><summary>Mais sobre a formação<\/summary>.*A &amp; B.*CAPES.*Mestrado.*<\/details>/);
+  const academico = gerar({ modelo: 'academico', idioma: 'en', layout: 'pagina' });
+  assert.ok(academico.indexOf('class="resumo-perfil"') < academico.indexOf('class="selecao"'));
+  assert.match(academico, /interesses-linha/);
+  assert.match(academico, /<summary>More about education<\/summary>/);
+  assert.doesNotMatch(gerar({ modelo: 'editorial', interessesInicio: 'ocultos' }), /class="resumo-perfil"/);
+  assert.match(gerar({ formacaoInicio: 'detalhada' }), /Doutorado<\/strong><span>Orientação: A &amp; B/);
+  assert.equal(Tema.normalizar({ modelo: '__proto__', tamanhoFoto: 'xxx' }).tamanhoFoto, 'media');
+  d.destaques = Array(5).fill(d.destaques[0]);
+  assert.equal(gerar({}).match(/class="destaque"/g).length, 5);
+});
+
 test('HTML final: escapa conteúdo, restringe URL e protege o JSON de reabertura', () => {
   const e = estado();
   e.perfil.nome = '<img src=x onerror="alert(1)">';

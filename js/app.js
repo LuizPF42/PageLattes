@@ -98,6 +98,16 @@
     'Esta cor é clara demais para textos sobre este fundo. Nos links e títulos, o site usa uma versão um pouco mais escura dela, para garantir a leitura.':
       'This color is too light for text on this background. In links and headings, the site uses a slightly darker version of it, so it stays readable.',
     'Estrutura': 'Structure',
+    'Página inicial': 'Home page',
+    'Modelo': 'Template', 'Perfil': 'Profile', 'Editorial': 'Editorial', 'Acadêmico': 'Academic',
+    'Formação': 'Education', 'Resumida': 'Summary', 'Detalhada': 'Detailed', 'Oculta': 'Hidden',
+    'Lista': 'List', 'Em linha': 'Inline', 'Ocultos': 'Hidden',
+    'Antes do resumo': 'Before summary', 'Depois do resumo': 'After summary',
+    'Tamanho da foto': 'Photo size', 'Pequena': 'Small', 'Média': 'Medium', 'Grande': 'Large',
+    'Espaçamento': 'Spacing', 'Compacto': 'Compact', 'Confortável': 'Comfortable',
+    'Personalizada': 'Custom',
+    'Restaurar ajustes do modelo': 'Reset template settings',
+    'Trocar o modelo redefine estes ajustes e coloca o menu no topo. O resumo reúne interesses e formação.': 'Changing templates resets these settings and places the menu at the top. The summary includes interests and education.',
     'Foto': 'Photo',
     'Sua foto aparece na prévia ao lado.': 'Your photo appears in the preview beside this.',
     'Uma foto sua, de preferência quadrada ou em retrato.': 'A photo of you, ideally square or portrait.',
@@ -463,7 +473,7 @@
   I18n.definir(I18n.detectar());
 
   const CHAVE = 'construtor-site:v1';
-  const MAX_DESTAQUES = 5;
+  const MAX_DESTAQUES = 4;
   // Sugestões de tipo para os destaques fora do Lattes (a pessoa pode escrever outro).
   const TIPOS_LIVRES = ['Software', 'Projeto', 'Site', 'Prêmio', 'Curso', 'Podcast', 'Base de dados', 'Grupo de pesquisa'];
   const ITENS_VISIVEIS = 8;
@@ -967,6 +977,24 @@
       </label>`;
   }
 
+  function ajustesInicio() {
+    const ap = estado.aparencia;
+    return Object.entries(Tema.INICIO).map(([campo, [rotulo, opcoes]]) => `
+      <label class="ajuste">${_(rotulo)}
+        <select data-aparencia="${campo}">
+          ${campo === 'tamanhoFoto' ? `<option value="" disabled${ap.fotoLargura ? ' selected' : ' hidden'}>${_('Personalizada')}</option>` : ''}
+          ${Object.entries(opcoes).map(([id, nome]) => `<option value="${id}"${ap[campo] === id && !(campo === 'tamanhoFoto' && ap.fotoLargura) ? ' selected' : ''}>${_(nome)}</option>`).join('')}
+        </select>
+      </label>`).join('');
+  }
+
+  function sincronizarTamanhoFoto() {
+    const sel = app.querySelector('select[data-aparencia="tamanhoFoto"]');
+    if (!sel) return;
+    sel.options[0].hidden = !estado.aparencia.fotoLargura;
+    sel.value = estado.aparencia.fotoLargura ? '' : estado.aparencia.tamanhoFoto;
+  }
+
   function telaAparencia() {
     const ap = estado.aparencia;
     return `
@@ -994,6 +1022,13 @@
             <legend>${_('Cor de destaque')}</legend>
             <div class="opcoes-cor">${htmlCores(ap)}</div>
             <p class="dica" id="aviso-contraste"${acentoAjustado() ? '' : ' hidden'}>${_('Esta cor é clara demais para textos sobre este fundo. Nos links e títulos, o site usa uma versão um pouco mais escura dela, para garantir a leitura.')}</p>
+          </fieldset>
+
+          <fieldset class="grupo">
+            <legend>${_('Página inicial')}</legend>
+            <div class="ajustes-inicio">${ajustesInicio()}</div>
+            <button type="button" class="link" data-acao="restaurar-modelo">${_('Restaurar ajustes do modelo')}</button>
+            <p class="dica">${_('Trocar o modelo redefine estes ajustes e coloca o menu no topo. O resumo reúne interesses e formação.')}</p>
           </fieldset>
 
           <fieldset class="grupo">
@@ -1315,6 +1350,7 @@
               <option value="" disabled${Tema.combinacaoAtual(ap) ? '' : ' selected'}>${_('Personalizada')}</option>
             </select>
           </label>
+          ${ajustesInicio()}
           <label class="ajuste">${_('Estrutura')}
             <select data-aparencia="estrutura">${Tema.ESTRUTURAS.map(e => `<option value="${e.id}"${ap.estrutura === e.id ? ' selected' : ''}>${esc(_(e.nome))}</option>`).join('')}</select>
           </label>
@@ -2611,7 +2647,7 @@
   function resumoSelecao() {
     const t = totais();
     return _('<strong>{n}</strong> {itens} no site · <strong>{d}</strong> de {max} destaques',
-      { n: t.itens, itens: t.itens === 1 ? _('item') : _('itens'), d: t.destaques, max: MAX_DESTAQUES });
+      { n: t.itens, itens: t.itens === 1 ? _('item') : _('itens'), d: t.destaques, max: Math.max(MAX_DESTAQUES, t.destaques) });
   }
 
   function podeRestaurarBio() {
@@ -2878,8 +2914,13 @@
         render();
         break;
 
+      case 'restaurar-modelo':
+        mudarAparencia(app.querySelector('select[data-aparencia="modelo"]'));
+        break;
+
       case 'foto-padrao':
         estado.aparencia.fotoLargura = null;
+        sincronizarTamanhoFoto();
         estado.aparencia.fotoProporcao = null;
         estado.aparencia.fotoX = null;
         estado.aparencia.fotoY = null;
@@ -3344,11 +3385,24 @@
       ap.fonteTitulo = c.titulo;
       ap.fonteTexto = c.texto;
     } else ap[campo] = t.value;
+    if (campo === 'modelo') {
+      Object.assign(ap, Tema.MODELOS[ap.modelo], { estrutura: 'topo' });
+      for (const chave of [...Object.keys(Tema.INICIO), 'estrutura']) {
+        app.querySelectorAll(`[data-aparencia="${chave}"]`).forEach(el => {
+          if (el.type === 'radio') el.checked = el.value === ap[chave];
+          else el.value = ap[chave];
+        });
+      }
+    }
+    if (campo === 'modelo' || campo === 'tamanhoFoto') {
+      ap.fotoLargura = null;
+      sincronizarTamanhoFoto();
+    }
     if (campo === 'idioma' && t.value !== 'ambos') ui.idiomaPrevia = 'pt';
     if (campo === 'cv' || campo === 'idioma') trocarCvProprio();
     salvar();
     // Organização, estrutura, foto e idioma mudam o HTML; cor e fonte só mudam variáveis CSS.
-    if (campo === 'layout' || campo === 'estrutura' || campo === 'foto' || campo === 'referencias' || campo === 'idioma' || campo === 'cv') montarPrevia();
+    if (Object.hasOwn(Tema.INICIO, campo) || ['layout', 'estrutura', 'foto', 'referencias', 'idioma', 'cv'].includes(campo)) montarPrevia();
     atualizarAparencia();
   }
 
@@ -3415,6 +3469,7 @@
     if (t.dataset.aparencia === 'acento-livre') { mudarAparencia(t); return; } // atualiza enquanto arrasta
     if (t.dataset.fotoTamanho !== undefined) {
       estado.aparencia.fotoLargura = Number(t.value);
+      sincronizarTamanhoFoto();
       atualizarCores();
       salvar();
       return;

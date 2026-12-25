@@ -71,6 +71,56 @@ async function paginaComEstado(t) {
   return page;
 }
 
+test('Página inicial: modelos, ajustes salvos e grade responsiva de quatro destaques', { timeout: 30000 }, async t => {
+  const page = await paginaComEstado(t);
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('construtor-site:v1'));
+    s.etapa = 'aparencia';
+    s.aparencia = {};
+    s.secoes[0].itens = Array.from({ length: 4 }, (_, i) => ({ ...s.secoes[0].itens[0], id: 'a' + i, ordem: i }));
+    localStorage.setItem('construtor-site:v1', JSON.stringify(s));
+  });
+  await page.reload();
+  const esperarModelo = modelo => page.waitForFunction(m =>
+    document.querySelector('#previa')?.contentDocument?.querySelector('.modelo-' + m + ' .destaques'), {}, modelo);
+  await esperarModelo('perfil');
+  const escolher = (campo, valor) => page.select(`select[data-aparencia="${campo}"]`, valor);
+  for (const modelo of ['perfil', 'editorial', 'academico']) {
+    await escolher('modelo', modelo);
+    await esperarModelo(modelo);
+    const frame = await (await page.$('#previa')).contentFrame();
+    const html = await frame.content();
+    const site = await page.browser().newPage();
+    try {
+      for (const width of [1280, 390]) {
+        await site.setViewport({ width, height: 800 });
+        await site.setContent(html);
+        const grade = await site.evaluate(() => ({
+          largura: document.documentElement.scrollWidth,
+          posicoes: [...document.querySelectorAll('.destaque')].map(el => [el.offsetLeft, el.offsetTop]),
+        }));
+        assert.equal(grade.largura, width);
+        assert.equal(grade.posicoes.length, 4);
+        assert.equal(new Set(grade.posicoes.map(p => p[0])).size, width === 390 ? 1 : 2);
+        assert.equal(new Set(grade.posicoes.map(p => p[1])).size, width === 390 ? 4 : 2);
+      }
+    } finally { await site.close(); }
+  }
+  await escolher('formacaoInicio', 'detalhada');
+  await escolher('interessesInicio', 'ocultos');
+  await escolher('tamanhoFoto', 'grande');
+  await escolher('ordemInicio', 'antes');
+  await escolher('espacamento', 'confortavel');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('construtor-site:v1')).aparencia.espacamento === 'confortavel');
+  await page.reload();
+  await esperarModelo('academico');
+  const valores = await page.$$eval('.ajustes-inicio select', els => els.map(el => el.value));
+  assert.deepEqual(valores, ['academico', 'detalhada', 'ocultos', 'antes', 'grande', 'confortavel']);
+  await page.click('[data-acao="restaurar-modelo"]');
+  assert.deepEqual(await page.$$eval('.ajustes-inicio select', els => els.map(el => el.value)),
+    ['academico', 'resumida', 'linha', 'depois', 'media', 'compacto']);
+});
+
 async function esperarGravacao(page) {
   await page.waitForFunction(() => {
     const s = JSON.parse(localStorage.getItem('construtor-site:v1'));
@@ -83,7 +133,7 @@ test('regressão: desmarcar um item remove imediatamente o cartão de destaque',
   assert.equal(await page.$$eval('.editor-destaque', els => els.length), 1);
   await page.click('input[data-marcar="0:0"]');
   await page.waitForFunction(() => document.querySelectorAll('.editor-destaque').length === 0);
-  assert.match(await page.$eval('#resumo-selecao', el => el.textContent), /0 de 5 destaques/);
+  assert.match(await page.$eval('#resumo-selecao', el => el.textContent), /0 de 4 destaques/);
   assert.equal(await page.$eval('.estrela', el => el.getAttribute('aria-pressed')), 'false');
   await esperarGravacao(page);
   await page.reload({ waitUntil: 'networkidle0' });
@@ -94,7 +144,7 @@ test('regressão: desmarcar todos remove os cartões e persiste a remoção', { 
   const page = await paginaComEstado(t);
   await page.click('[data-acao="nenhum"][data-secao="0"]');
   await page.waitForFunction(() => document.querySelectorAll('.editor-destaque').length === 0);
-  assert.match(await page.$eval('#resumo-selecao', el => el.textContent), /0 de 5 destaques/);
+  assert.match(await page.$eval('#resumo-selecao', el => el.textContent), /0 de 4 destaques/);
   await esperarGravacao(page);
   await page.reload({ waitUntil: 'networkidle0' });
   assert.equal(await page.$$eval('.editor-destaque', els => els.length), 0);

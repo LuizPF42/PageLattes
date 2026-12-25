@@ -77,6 +77,12 @@ Cole o endereço do seu currículo (por exemplo, `lattes.cnpq.br/123456789012345
 
 ### 2. Aparência
 
+Em **Página inicial**, escolha um dos três modelos. **Perfil** é o padrão e mostra os destaques logo depois da apresentação. **Editorial** usa a largura da página para os cartões e oculta a formação na abertura. **Acadêmico** coloca os interesses e a formação antes dos destaques.
+
+Cada modelo começa com o menu no topo. Você pode mudar a estrutura, a ordem dos blocos, o tamanho da foto e o espaçamento. Os interesses podem aparecer em lista, em linha ou ficar ocultos. A formação resumida mostra o primeiro curso e permite expandir os detalhes. Também é possível exibir a formação detalhada ou ocultá-la na página inicial sem alterar a trajetória ou o CV.
+
+Selecione até quatro destaques em **Conteúdo**. Os cartões ficam em duas colunas no computador e em uma no celular. Sites anteriores com cinco destaques mantêm os cinco até você retirar um deles.
+
 Escolha o fundo, a cor de destaque, a fonte, a estrutura da página, o formato da foto e o idioma do site (português, inglês ou os dois). A prévia ao lado muda na hora e já mostra o currículo que você trouxe; tudo pode ser trocado depois.
 
 ![Etapa Aparência: opções de fundo, cor, estrutura e foto à esquerda; prévia do site à direita](prints/aparencia.png)
