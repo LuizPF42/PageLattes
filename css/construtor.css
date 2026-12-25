@@ -126,7 +126,7 @@ code { font-size: .9em; padding: .05em .35em; border-radius: 5px; background: va
 }
 .soltar, .opcao-fundo, .opcao-cor, .opcao-fonte { position: relative; }
 
-input:not([type=checkbox]):not([type=file]), textarea {
+input:not([type=checkbox]):not([type=file]):not([type=range]), textarea {
   width: 100%;
   padding: .6rem .75rem;
   border: 1px solid var(--borda); border-radius: var(--raio-campo);
@@ -320,8 +320,8 @@ body.total main { padding-bottom: 5rem; }
   border: 1px solid var(--borda); border-radius: var(--raio);
   background: var(--cartao);
 }
-.dispositivos { display: flex; align-items: center; gap: .3rem; }
-.dispositivos button {
+.dispositivos, .paineis-revisao { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.dispositivos button, .paineis-revisao button {
   padding: .35rem .85rem;
   border: 1px solid var(--borda); border-radius: 8px; background: #fff;
   color: var(--texto); font-size: .88rem;
@@ -329,7 +329,23 @@ body.total main { padding-bottom: 5rem; }
 .dispositivos button[aria-pressed="true"] { border-color: var(--acento); background: var(--acento); color: #fff; font-weight: 600; }
 .largura-atual { margin-left: .5rem; font-size: .82rem; color: var(--suave); font-variant-numeric: tabular-nums; }
 
-.ajustes-rapidos { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; }
+.paineis-revisao button { border-color: transparent; padding-inline: .6rem; }
+.paineis-revisao button::after { content: ""; display: inline-block; width: .4rem; height: .4rem; margin: 0 0 .18rem .6rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.paineis-revisao button[aria-expanded="true"]::after { transform: rotate(225deg); margin-bottom: -.04rem; }
+.paineis-revisao button:hover, .paineis-revisao button[aria-expanded="true"] { background: var(--fundo); border-color: var(--borda); }
+.ajustes-rapidos { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.25rem; border-top: 1px solid var(--borda); padding: .75rem 0 .15rem; }
+.ajustes-rapidos .ajuste { flex-wrap: wrap; }
+.ajustes-rapidos .dica { margin: 0; font-size: .82rem; }
+.largura-foto input { width: 9rem; accent-color: var(--acento); }
+.largura-foto output { min-width: 3.5rem; font-variant-numeric: tabular-nums; color: var(--texto); }
+.largura-foto button { font-size: 1.1rem; text-decoration: none; }
+@media (max-width: 600px) {
+  .revisao-barra { padding: .5rem; gap: .5rem; }
+  .dispositivos button, .paineis-revisao button { font-size: .8rem; padding-inline: .4rem; }
+  .dispositivos .botao-tema, .largura-atual { margin-left: 0; }
+  .ajustes-rapidos .ajuste { width: 100%; }
+  .ajustes-rapidos select { max-width: 100%; margin-left: auto; }
+}
 .ajuste { display: flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--suave); }
 .ajuste .bolinha { width: 1.45rem; height: 1.45rem; }
 .ajuste .opcao-cor.outra { margin-left: .1rem; }

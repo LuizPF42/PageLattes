@@ -99,6 +99,8 @@ O resumo do Lattes vira o texto de apresentação, que você reescreve como quis
 
 Veja o site como ele vai ficar no celular, no tablet e no computador, e faça os ajustes finais de cor, fonte, foto e organização.
 
+Abra **Estilo**, **Página inicial**, **Foto** ou **Site** para ajustar um grupo de opções por vez. Clique novamente para recolher o painel. Na prévia, use o controle vertical ao lado da foto para mudar a largura ou abra **Foto** para ajustá-la em pixels. Arraste a imagem para enquadrar e o canto para mudar o zoom.
+
 ![Etapa Revisão: barra de ajustes em cima e o site pronto embaixo](prints/revisao.png)
 
 ### 5. Publicar

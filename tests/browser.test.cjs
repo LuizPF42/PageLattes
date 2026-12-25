@@ -147,6 +147,54 @@ test('Foto de exemplo: acompanha o formato, some na revisão e dá lugar à foto
   assert.equal(await page.$eval('#previa', el => el.contentDocument.querySelectorAll('.foto-exemplo').length), 0);
 });
 
+test('Revisão: painéis exclusivos e largura da foto sincronizada com a prévia', { timeout: 30000 }, async t => {
+  const page = await paginaComEstado(t);
+  const s = estado();
+  s.etapa = 'revisao';
+  s.perfil.foto = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'favicon-64.png')).toString('base64');
+  s.aparencia.idioma = 'ambos';
+  await page.evaluate(e => localStorage.setItem('construtor-site:v1', JSON.stringify(e)), s);
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#previa')?.contentDocument?.querySelector('.largura-lateral'));
+  const abrir = nome => page.click(`[aria-controls="ajustes-${nome}"]`);
+  const abertos = () => page.$$eval('.ajustes-rapidos:not([hidden])', els => els.map(el => el.id));
+  assert.deepEqual(await abertos(), []);
+  await abrir('estilo');
+  await abrir('foto');
+  assert.deepEqual(await abertos(), ['ajustes-foto']);
+  const frame = await (await page.$('#previa')).contentFrame();
+  const largura = () => frame.$$eval('.foto', fotos => fotos.find(f => f.offsetWidth).offsetWidth);
+  const obterPonto = () => page.$eval('#previa', iframe => {
+    const r = iframe.getBoundingClientRect();
+    const k = r.width / iframe.offsetWidth;
+    const barra = iframe.contentDocument.querySelector('.largura-lateral').getBoundingClientRect();
+    return [r.left + (barra.left + barra.width / 2) * k, r.top + barra.top * k, barra.height * k];
+  });
+  const [x, y, altura] = await obterPonto();
+  await page.mouse.move(x, y + altura * .5);
+  await page.mouse.down();
+  const inicial = await largura();
+  await page.mouse.move(x, y + altura * .2, { steps: 5 });
+  await page.mouse.up();
+  assert.ok(await largura() > inicial);
+  await page.focus('#tamanho-foto');
+  await page.keyboard.press('Home');
+  assert.equal(await largura(), 60);
+  await frame.focus('.largura-lateral');
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await largura(), 61);
+  assert.equal(await page.$eval('#valor-largura-foto', el => el.textContent), '61 px');
+  await page.click('[data-acao="idioma-previa"]');
+  assert.equal(await largura(), 61);
+  await page.click('[data-acao="foto-padrao"]');
+  assert.ok(await largura() > 61);
+  await abrir('foto');
+  assert.deepEqual(await abertos(), []);
+  await page.click('[data-acao="largura"]');
+  await page.waitForFunction(() => document.querySelector('#previa').contentWindow.innerWidth < 600);
+  assert.equal(await page.$eval('#tamanho-foto', el => Number(el.value)), await largura());
+});
+
 async function esperarGravacao(page) {
   await page.waitForFunction(() => {
     const s = JSON.parse(localStorage.getItem('construtor-site:v1'));

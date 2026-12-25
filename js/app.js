@@ -140,7 +140,12 @@
     'Cor': 'Color',
     'Fonte': 'Font',
     'Personalizada': 'Custom',
-    'Tamanho': 'Size',
+    'Adicione uma foto em Aparência para ajustar a largura.': 'Add a photo under Appearance to adjust its width.',
+    'Estilo': 'Style',
+    'Ajustes': 'Settings',
+    'Formato': 'Shape',
+    'Largura da foto': 'Photo width',
+    'Arraste a foto para enquadrar e o canto para ajustar o zoom.': 'Drag the photo to reposition it and the corner to zoom.',
     'Voltar ao tamanho padrão': 'Back to the default size',
     'Voltar ao tamanho padrão da foto': 'Back to the default photo size',
     'Referências': 'References',
@@ -977,15 +982,18 @@
       </label>`;
   }
 
-  function ajustesInicio() {
+  function ajustesInicio(campos = Object.keys(Tema.INICIO)) {
     const ap = estado.aparencia;
-    return Object.entries(Tema.INICIO).map(([campo, [rotulo, opcoes]]) => `
+    return campos.map(campo => {
+      const [rotulo, opcoes] = Tema.INICIO[campo];
+      return `
       <label class="ajuste">${_(rotulo)}
         <select data-aparencia="${campo}">
           ${campo === 'tamanhoFoto' ? `<option value="" disabled${ap.fotoLargura ? ' selected' : ' hidden'}>${_('Personalizada')}</option>` : ''}
           ${Object.entries(opcoes).map(([id, nome]) => `<option value="${id}"${ap[campo] === id && !(campo === 'tamanhoFoto' && ap.fotoLargura) ? ' selected' : ''}>${_(nome)}</option>`).join('')}
         </select>
-      </label>`).join('');
+      </label>`;
+    }).join('');
   }
 
   function sincronizarTamanhoFoto() {
@@ -1348,6 +1356,7 @@
 
   function telaRevisao() {
     const ap = estado.aparencia;
+    const paineis = [['estilo', 'Estilo'], ['inicio', 'Página inicial'], ['foto', 'Foto'], ['site', 'Site']];
     return `
       <div class="revisao-barra">
         <div class="dispositivos" role="group" aria-label="${esc(_('Tamanho da tela'))}">
@@ -1355,7 +1364,10 @@
           <span class="largura-atual" id="largura-atual"></span>
           ${botaoTema()}
         </div>
-        <div class="ajustes-rapidos">
+        <div class="paineis-revisao" role="group" aria-label="${_('Ajustes')}">
+          ${paineis.map(([id, nome]) => `<button type="button" data-acao="painel-revisao" aria-controls="ajustes-${id}" aria-expanded="false">${_(nome)}</button>`).join('')}
+        </div>
+        <div class="ajustes-rapidos" id="ajustes-estilo" hidden>
           <span class="ajuste" role="radiogroup" aria-label="${esc(_('Fundo'))}">${_('Fundo')}
             ${Tema.FUNDOS.map(f => `
             <label class="opcao-cor" title="${esc(_(f.nome))}">
@@ -1370,22 +1382,34 @@
               <option value="" disabled${Tema.combinacaoAtual(ap) ? '' : ' selected'}>${_('Personalizada')}</option>
             </select>
           </label>
-          ${ajustesInicio()}
+          <label class="ajuste">${_('Texto')}
+            <select data-aparencia="alinhamento">${Tema.ALINHAMENTOS.map(a => `<option value="${a.id}"${ap.alinhamento === a.id ? ' selected' : ''}>${esc(_(a.nome))}</option>`).join('')}</select>
+          </label>
+        </div>
+        <div class="ajustes-rapidos" id="ajustes-inicio" hidden>
+          ${ajustesInicio(['modelo', 'formacaoInicio', 'interessesInicio', 'ordemInicio', 'espacamento'])}
           <label class="ajuste">${_('Estrutura')}
             <select data-aparencia="estrutura">${Tema.ESTRUTURAS.map(e => `<option value="${e.id}"${ap.estrutura === e.id ? ' selected' : ''}>${esc(_(e.nome))}</option>`).join('')}</select>
           </label>
-          <label class="ajuste">${_('Foto')}
+        </div>
+        <div class="ajustes-rapidos" id="ajustes-foto" hidden>
+          <label class="ajuste">${_('Formato')}
             <select data-aparencia="foto">${Tema.FOTOS.map(f => `<option value="${f.id}"${ap.foto === f.id ? ' selected' : ''}>${esc(_(f.nome))}</option>`).join('')}</select>
           </label>
+          ${ajustesInicio(['tamanhoFoto'])}
           ${estado.perfil.foto ? `
-          <span class="ajuste">
-            <label for="tamanho-foto">${_('Tamanho')}</label>
-            <input type="range" id="tamanho-foto" data-foto-tamanho min="${Tema.FOTO_LARGURA[0]}" max="480" step="2" value="${ap.fotoLargura || 160}">
+          <span class="ajuste largura-foto">
+            <label for="tamanho-foto">${_('Largura da foto')}</label>
+            <input type="range" id="tamanho-foto" data-foto-tamanho min="${Tema.FOTO_LARGURA[0]}" max="${Tema.FOTO_LARGURA[1]}" step="1" value="${ap.fotoLargura || 164}">
+            <output for="tamanho-foto" id="valor-largura-foto"></output>
             <button type="button" class="link" data-acao="foto-padrao" title="${esc(_('Voltar ao tamanho e enquadramento padrão'))}" aria-label="${esc(_('Voltar ao tamanho e enquadramento padrão da foto'))}">↺</button>
           </span>
           <label class="ajuste" data-so-retangular${ap.foto === 'retangular' ? '' : ' hidden'}>${_('Proporção')}
             <select data-foto-proporcao>${Tema.FOTO_PROPORCOES.map(p => `<option value="${p.valor == null ? '' : p.valor}"${(ap.fotoProporcao == null ? '' : String(ap.fotoProporcao)) === (p.valor == null ? '' : String(p.valor)) ? ' selected' : ''}>${p.nome}</option>`).join('')}</select>
-          </label>` : ''}
+          </label>
+          <span class="dica">${_('Arraste a foto para enquadrar e o canto para ajustar o zoom.')}</span>` : `<p class="dica">${_('Adicione uma foto em Aparência para ajustar a largura.')}</p>`}
+        </div>
+        <div class="ajustes-rapidos" id="ajustes-site" hidden>
           <label class="ajuste">${_('Organização')}
             <select data-aparencia="layout">${Tema.LAYOUTS.map(l => `<option value="${l.id}"${ap.layout === l.id ? ' selected' : ''}>${esc(_(l.nome))}</option>`).join('')}</select>
           </label>
@@ -1394,9 +1418,6 @@
           </label>
           <label class="ajuste">${_('Referências')}
             <select data-aparencia="referencias">${Tema.REFERENCIAS.map(r => `<option value="${r.id}"${ap.referencias === r.id ? ' selected' : ''}>${esc(_(r.nome))}</option>`).join('')}</select>
-          </label>
-          <label class="ajuste">${_('Texto')}
-            <select data-aparencia="alinhamento">${Tema.ALINHAMENTOS.map(a => `<option value="${a.id}"${ap.alinhamento === a.id ? ' selected' : ''}>${esc(_(a.nome))}</option>`).join('')}</select>
           </label>
           <label class="ajuste">${_('Modo escuro')}
             <select data-aparencia="escuro">${Tema.ESCURO.map(e => `<option value="${e.id}"${ap.escuro === e.id ? ' selected' : ''}>${esc(_(e.nome))}</option>`).join('')}</select>
@@ -1457,21 +1478,28 @@
   }
 
   // ---------- redimensionar a foto na revisão ----------
-  // Na prévia da revisão, a foto ganha uma alça no canto: arrastar muda o diâmetro (circular)
-  // ou a largura e a altura (retangular). A alça só existe na prévia, nunca no site publicado.
+  // Largura do quadro e zoom da imagem são independentes.
+  function mudarLarguraFoto(valor) {
+    estado.aparencia.fotoLargura = Number(valor);
+    sincronizarTamanhoFoto();
+    atualizarCores();
+    salvar();
+  }
 
   let posicionarAlcaFoto = () => {};
 
   function prepararFoto() {
     posicionarAlcaFoto = () => {};
-    const iframe = document.getElementById('previa');
-    const doc = iframe && iframe.contentDocument;
-    const foto = doc && doc.querySelector('.foto');
-    if (estado.etapa !== 'revisao' || !foto) return;
+    const doc = document.getElementById('previa')?.contentDocument;
+    if (estado.etapa !== 'revisao' || !doc || !doc.querySelector('.foto')) return;
     const janela = doc.defaultView;
-
     const estilo = doc.createElement('style');
     estilo.textContent = `
+      .perfil{position:relative}
+      .largura-lateral{position:absolute;z-index:10;writing-mode:vertical-lr;direction:rtl;width:20px;height:106px;margin:0;accent-color:var(--acento);cursor:ns-resize;opacity:.38;transition:opacity .15s;touch-action:none}
+      .perfil:hover .largura-lateral,.largura-lateral:focus,.largura-lateral:active{opacity:1}
+      .medida-foto{position:absolute;z-index:11;pointer-events:none;padding:2px 7px;border-radius:5px;background:var(--texto);color:var(--fundo);font:600 12px/1.6 system-ui;white-space:nowrap}
+      .largura-lateral:not(:hover):not(:focus):not(:active)+.medida-foto{display:none}
       .alca-foto{position:absolute;z-index:10;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid var(--acento);border-radius:5px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:nwse-resize;touch-action:none}
       .foto{outline:2px dashed transparent;outline-offset:4px;transition:outline-color .15s}
       .foto:hover,.redimensionando-foto .foto{outline-color:var(--acento)}
@@ -1479,10 +1507,29 @@
       .foto{cursor:move;touch-action:none}
       .movendo-foto,.movendo-foto *{cursor:move!important;user-select:none}`;
     doc.head.appendChild(estilo);
+    const atualizar = [...doc.querySelectorAll('.foto')].map(foto => controlesFoto(doc, foto));
+    posicionarAlcaFoto = () => atualizar.forEach(fn => fn());
+    janela.addEventListener('resize', posicionarAlcaFoto);
+    janela.addEventListener('hashchange', posicionarAlcaFoto);
+    doc.fonts.ready.then(posicionarAlcaFoto);
+  }
+
+  function controlesFoto(doc, foto) {
+    const perfil = foto.closest('.perfil');
+    const lateral = doc.createElement('input');
+    lateral.type = 'range';
+    lateral.className = 'largura-lateral';
+    lateral.min = Tema.FOTO_LARGURA[0];
+    lateral.setAttribute('aria-label', _('Largura da foto'));
+    lateral.setAttribute('aria-orientation', 'vertical');
+    lateral.addEventListener('input', () => mudarLarguraFoto(lateral.value));
+    const medida = doc.createElement('span');
+    medida.className = 'medida-foto';
+    medida.setAttribute('aria-hidden', 'true');
     const alca = doc.createElement('span');
     alca.className = 'alca-foto';
     alca.title = _('Arraste para ampliar ou reduzir a foto');
-    doc.body.appendChild(alca);
+    perfil.append(lateral, medida, alca);
     foto.title = _('Arraste a foto para enquadrar');
 
     // Enquadrar: arrastar a foto move a imagem dentro do recorte. Precisa do tamanho original
@@ -1525,18 +1572,35 @@
     foto.addEventListener('pointerup', soltarFoto);
     foto.addEventListener('pointercancel', soltarFoto);
 
-    posicionarAlcaFoto = () => {
-      const r = foto.getBoundingClientRect();
-      alca.hidden = !foto.offsetParent; // foto numa aba escondida
-      alca.style.left = r.right + janela.scrollX + 'px';
-      alca.style.top = r.bottom + janela.scrollY + 'px';
+    function posicionar() {
+      if (!foto.offsetWidth) return;
+      const largura = foto.offsetWidth;
+      const altura = foto.offsetHeight;
+      alca.style.left = foto.offsetLeft + largura + 'px';
+      alca.style.top = foto.offsetTop + altura + 'px';
+      // A faixa fica parada durante o arrasto, mesmo se a foto for centralizada.
+      if (!lateral.matches(':active')) {
+        lateral.style.left = foto.offsetLeft - 21 + 'px';
+        lateral.style.top = foto.offsetTop + 'px';
+        lateral.style.height = Math.max(64, Math.min(altura, 140)) + 'px';
+      }
+      medida.style.left = foto.offsetLeft + 5 + 'px';
+      medida.style.top = foto.offsetTop + 5 + 'px';
+      medida.textContent = largura + ' px';
       const controle = document.getElementById('tamanho-foto');
-      if (controle && r.width) controle.value = estado.aparencia.fotoLargura || Math.round(r.width);
-    };
-    janela.addEventListener('resize', posicionarAlcaFoto);
-    janela.addEventListener('hashchange', posicionarAlcaFoto);
-    doc.fonts.ready.then(posicionarAlcaFoto);
-    setTimeout(posicionarAlcaFoto, 50); // a foto é um <div> com background: não há decode() para esperar
+      if (!controle) return;
+      // Limita os dois controles ao espaço disponível no modelo e dispositivo atuais.
+      const css = doc.defaultView.getComputedStyle(perfil);
+      const disponivel = perfil.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+      const limite = doc.defaultView.getComputedStyle(foto).maxWidth;
+      const max = limite.endsWith('%') ? disponivel * parseFloat(limite) / 100 : disponivel;
+      lateral.max = controle.max = Math.max(largura, Math.min(Tema.FOTO_LARGURA[1], Math.floor(max)));
+      lateral.value = controle.value = largura;
+      lateral.setAttribute('aria-valuetext', medida.textContent);
+      document.getElementById('valor-largura-foto').textContent = medida.textContent;
+    }
+    lateral.addEventListener('pointerup', () => doc.defaultView.requestAnimationFrame(posicionar));
+    lateral.addEventListener('pointercancel', posicionar);
 
     let inicio = null;
     alca.addEventListener('pointerdown', e => {
@@ -1546,7 +1610,7 @@
       inicio = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, zoom: estado.aparencia.fotoZoom || 1 };
       doc.documentElement.classList.add('redimensionando-foto');
     });
-    // O canto amplia ou reduz a imagem dentro do quadro (o tamanho do quadro é o controle "Tamanho").
+    // O canto ajusta o zoom sem alterar a largura do quadro.
     alca.addEventListener('pointermove', e => {
       if (!inicio) return;
       const [min, max] = Tema.FOTO_ZOOM;
@@ -1563,6 +1627,7 @@
     };
     alca.addEventListener('pointerup', soltar);
     alca.addEventListener('pointercancel', soltar);
+    return posicionar;
   }
 
   // Alça de redimensionar: o quadro fica centralizado, então cada pixel arrastado vale por dois.
@@ -2938,6 +3003,15 @@
         mudarAparencia(app.querySelector('select[data-aparencia="modelo"]'));
         break;
 
+      case 'painel-revisao':
+        app.querySelectorAll('.paineis-revisao button').forEach(botao => {
+          const abrir = botao === b && botao.getAttribute('aria-expanded') !== 'true';
+          botao.setAttribute('aria-expanded', String(abrir));
+          document.getElementById(botao.getAttribute('aria-controls')).hidden = !abrir;
+        });
+        ajustarRevisao();
+        break;
+
       case 'foto-padrao':
         estado.aparencia.fotoLargura = null;
         sincronizarTamanhoFoto();
@@ -3488,10 +3562,7 @@
     const t = e.target;
     if (t.dataset.aparencia === 'acento-livre') { mudarAparencia(t); return; } // atualiza enquanto arrasta
     if (t.dataset.fotoTamanho !== undefined) {
-      estado.aparencia.fotoLargura = Number(t.value);
-      sincronizarTamanhoFoto();
-      atualizarCores();
-      salvar();
+      mudarLarguraFoto(t.value);
       return;
     }
     if (t.classList && t.classList.contains('editor-bio')) {
